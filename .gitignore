@@ -1,0 +1,31 @@
+# Never commit these (AGENTS.md §3.1 rule 12). CI also checks it.
+# Installers, program files and redistributables
+*.exe
+*.msi
+*.msp
+*.msu
+*.cab
+*.dll
+*.ocx
+*.sys
+# Wine prefixes and their parts
+prefix/
+prefixes/
+drive_c/
+dosdevices/
+system.reg
+user.reg
+userdef.reg
+.update-timestamp
+# Certificates and keys (ELSTER certificate files included)
+*.pfx
+*.p12
+*.key
+*.pem
+# Logs and traces (may contain personal data)
+*.log
+*.trace
+# Local environment
+.env
+/dist/
+/build/
