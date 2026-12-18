@@ -8,9 +8,9 @@
 
 ## Definition of done (AGENTS.md §7.10)
 
-- [ ] Builds in CI
-- [ ] Formatted and lint-clean
-- [ ] Tests pass (as applicable)
+- [ ] CI green (DCO, REUSE, ShellCheck, Forbidden files)
+- [ ] Tested on the test VM where the change runs Wine or SSE (D-007)
+- [ ] No session links, tax data, activation codes or uncleaned logs in commits or text
 - [ ] Docs updated (`docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/GLOSSARY.md`, as relevant)
 - [ ] `docs/DECISIONS.md` updated if this makes or changes a decision
 - [ ] No `TODO` without an issue reference
@@ -24,9 +24,9 @@ These need the maintainer's explicit approval, not just a review. Keep the whole
 
 - [ ] Changes to licence, mission, principles or boundaries
 - [ ] Adding or changing a direct dependency, or the licence allowlist
-- [ ] A data-format change affecting existing user data (migration)
-- [ ] A breaking change to a public API or plugin interface
-- [ ] Credentials, cryptography or connections to outside services
+- [ ] A script change that modifies or migrates an existing user prefix
+- [ ] Credentials, the activation step, certificates or ELSTER sending
+- [ ] Running anything on the maintainer's main machine
 - [ ] Code adapted from another project
 - [ ] Tagging, signing or publishing a release
 - [ ] Author is not the maintainer's own agent team
