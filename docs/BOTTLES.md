@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # SSE with Bottles
 
-> **Status: works.** With Kron4ek's plain Wine runner the install, the trial start, the case list from `~/Documents` and the tax module work on the test VM. If SSE's help texts stay empty, see [Empty help texts](#empty-help-texts) (O-009). Bottles' built-in `sys-wine-11.0` runner does not work with SSE.
+> **Status: works.** With Kron4ek's plain Wine runner the install, the trial start, the case list from `~/Documents` and the tax module work on the test VM. If SSE's help texts stay empty, see [Help texts and the sandbox](#help-texts-and-the-sandbox) (O-009). Bottles' built-in `sys-wine-11.0` runner does not work with SSE.
 
 [`bottles/sse-bottles.sh`](../bottles/sse-bottles.sh) installs SteuerSparErklärung into a new bottle of [Bottles](https://usebottles.com) (the Flatpak from Flathub), with the same recipe as `sse-install.sh`. Tested on the test VM with Bottles 67.12 and the runner `kron4ek-wine-11.21-amd64` (O-009). A working Bottles setup with a Kron4ek runner is also described by the [Move To Linux guide](https://www.movetolinux.de/anwendungen/bueroprogramme/39-steuersparerklaerung), which pointed the way here.
 
@@ -50,13 +50,17 @@ Your cases then land in `~/Documents/Steuerfälle` (D-012). Bottles only removes
 - Bottles' "Application" environment installs fonts, Wine-Mono, Wine-Gecko and turns on DXVK in the bottle. SSE does not need them; the script leaves Bottles' defaults alone.
 - If SSE does not work for you with the newest Kron4ek runner, try an older one (for example a 10.x build) with `--runner`.
 
-## Empty help texts
+## Help texts and the sandbox
 
-SSE shows its welcome text, the "Anleitung" (F1) and the side panels such as "Einführung" in a built-in browser (Qt WebEngine, which is Chromium). On the test VM these stayed white in Bottles, while the same SSE showed them with `sse-install.sh`. They appeared once Chromium's sandbox was turned off with the environment variable `QTWEBENGINE_DISABLE_SANDBOX=1` (O-009). Other Bottles installs show the texts without it.
+SSE shows its welcome text, the "Anleitung" (F1) and the side panels such as "Einführung" in a built-in browser (Qt WebEngine, which is Chromium). On the test VM these stayed white in Bottles, while the same SSE showed them with `sse-install.sh`. They appeared once Chromium's sandbox was turned off with the environment variable `QTWEBENGINE_DISABLE_SANDBOX=1` (O-009). Some other Bottles installs show the texts with the sandbox on.
 
-If yours stay empty:
+**So the script turns the sandbox off by default** (D-014): it sets `QTWEBENGINE_DISABLE_SANDBOX=1` in the bottle's environment variables, and the help texts always show.
 
-- in Bottles, open the bottle → **Settings / Einstellungen → Environment Variables / Umgebungsvariablen**, add `QTWEBENGINE_DISABLE_SANDBOX` with the value `1`, and start SSE again, or
-- install with `bottles/sse-bottles.sh --no-help-sandbox …`, which sets it for you.
+What it costs: Chromium's sandbox keeps the pages SSE shows from reaching the rest of the bottle. SSE's help pages come from SSE itself, and Wine is no security boundary to the rest of your computer anyway, but it is still a protection that is turned off.
 
-What it costs: Chromium's sandbox keeps the pages SSE shows from reaching the rest of the bottle. SSE's help pages come from SSE itself, and Wine is no security boundary to the rest of your computer anyway, but it is still a protection turned off, so the script does not do it unless you ask (Q-004). Remove the variable again to undo it.
+To keep the sandbox on:
+
+- when installing: `bottles/sse-bottles.sh --keep-help-sandbox …`, or
+- afterwards: in Bottles, open the bottle → **Settings / Einstellungen → Environment Variables / Umgebungsvariablen**, delete `QTWEBENGINE_DISABLE_SANDBOX`, and start SSE again.
+
+If the help texts then stay empty, add the variable again (value `1`).

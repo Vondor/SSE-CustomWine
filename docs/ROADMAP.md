@@ -40,7 +40,7 @@
 
 - M5.2 Lutris: `lutris/steuersparerklaerung-2026.yaml` and `docs/LUTRIS.md`. Tested on the test VM with Lutris 0.5.22, system Wine 10.0 and WineHQ Wine 11.0 (O-011): installs, starts at the activation dialog, cases in `~/Documents` (O-008). Publishing on lutris.net is the maintainer's step. Status: done. PR: #6, Wine 11 update in #9
 
-- M5.3 Bottles (Flatpak): `bottles/sse-bottles.sh` and `docs/BOTTLES.md`. With Kron4ek's plain Wine 11.21 runner: install, trial start, case list from the documents folder and tax module work on the test VM; Bottles' built-in Wine 11.0 does not (O-009). Empty help texts on the test VM fixed by turning off Chromium's sandbox, on request (Q-004). Status: done. PR: #7
+- M5.3 Bottles (Flatpak): `bottles/sse-bottles.sh` and `docs/BOTTLES.md`. With Kron4ek's plain Wine 11.21 runner: install, trial start, case list from the documents folder and tax module work on the test VM; Bottles' built-in Wine 11.0 does not (O-009). Empty help texts on the test VM fixed by turning off Chromium's sandbox, by default (D-014). Status: done. PR: #7
 
 ## M6: upgrade from the previous tax year (sketch)
 

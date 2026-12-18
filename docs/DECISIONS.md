@@ -20,7 +20,8 @@ One row per decision. Numbers are handed out by the coordinator and never reused
 | D-011 | Decided | Agents merge their own pull requests that touch no human gate once CI is green, under the Agent-Teams self-merge rules (answers Q-003); gated pull requests wait for the maintainer; decided by Vondor. | Q-003, AGENTS.md §3.2 |
 | D-012 | Decided | Tax cases are saved in the user's real documents folder (`~/Documents` or the XDG documents folder), never only inside a Wine prefix. Every way this project offers to install SSE (the script, Bottles, Lutris) keeps the prefix's `Documents` folder linked to it and is tested for that on the test VM; decided by Vondor. | O-005, O-007, M5 |
 | D-013 | Decided | Wine 11 is the baseline for every way of installing (script, Lutris, Bottles): plain Wine 11 from WineHQ (`winehq-stable`) or the distribution, and in Bottles Kron4ek's plain Wine runner. Wine 10 stays documented as a fallback for users who have problems with Wine 11 (answers Q-002); decided by Vondor. | Q-002, O-011 |
-| D-014 | Reserved | spare number | |
+| D-014 | Decided | In Bottles, `bottles/sse-bottles.sh` turns off the sandbox of SSE's built-in browser by default (`QTWEBENGINE_DISABLE_SANDBOX=1`), so SSE's help texts always show (O-009). This is a deliberate exception to "defaults never lower protection" (AGENTS.md §1): `docs/BOTTLES.md` explains what it costs and how to keep the sandbox on (`--keep-help-sandbox`, or deleting the variable in Bottles) (answers Q-004); decided by Vondor. | Q-004, O-009 |
+| D-015 | Reserved | spare number | |
 
 # Open questions
 
@@ -29,5 +30,5 @@ One row per decision. Numbers are handed out by the coordinator and never reused
 | Q-001 | Claude (Opus 5.5) | Where do the per-year prefixes live, and how are they named? | A: `~/.local/share/sse-customwine/sse-<year>` (R, XDG data dir, one folder for all years); B: `~/.wine-sse-<year>`; C: user chooses each time | |
 | Q-002 | Claude (Opus 5.5) | Which Wine is the baseline: distribution Wine, WineHQ stable, or wine-staging? | A: WineHQ stable, staging only where a needed fix is missing (R); B: wine-staging always; C: distribution package | Answered by D-013: Wine 11, WineHQ stable or the distribution's; Wine 10 as fallback |
 | Q-003 | Claude (Opus 5.5) | May the agent team self-merge pull requests here that touch no human gate (Agent-Teams `ci-failures-and-self-merge.md`)? | A: yes, once required checks are set (R); B: no, the maintainer merges everything | A (Vondor, D-011) |
-| Q-004 | Claude (Opus 5.5) | Should `bottles/sse-bottles.sh` turn off the sandbox of SSE's built-in browser by default (`QTWEBENGINE_DISABLE_SANDBOX=1`), since SSE's help texts stayed empty without it on the test VM (O-009)? | A: only on request, `--no-help-sandbox` and a hint (R, current); B: always in Bottles; C: always, also in `sse-install.sh` | |
+| Q-004 | Claude (Opus 5.5) | Should `bottles/sse-bottles.sh` turn off the sandbox of SSE's built-in browser by default (`QTWEBENGINE_DISABLE_SANDBOX=1`), since SSE's help texts stayed empty without it on the test VM (O-009)? | A: only on request, `--no-help-sandbox` and a hint (R, current); B: always in Bottles; C: always, also in `sse-install.sh` | Answered by D-014: off by default in Bottles, `--keep-help-sandbox` to keep it on |
 | Q-005 | Reserved | spare number | | |
