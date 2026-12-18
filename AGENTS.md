@@ -91,7 +91,7 @@ The maintainer may delegate merging of pull requests that touch no human gate to
 | Runtime | Plain Wine; baseline Wine 11 (WineHQ `winehq-stable` or the distribution's Wine 11), Wine 10 documented as fallback (D-013); version tested is recorded per tax year |
 | Wine components | winetricks verbs, fetched by winetricks from their official source on the user's machine |
 | Registry | small `.reg` files, imported with `wine regedit` |
-| Build and CI | GitHub Actions: DCO sign-off, REUSE, ShellCheck, forbidden-files check |
+| Build and CI | GitHub Actions: DCO sign-off, REUSE, ShellCheck, forbidden-files check, script tests with stand-ins for Wine and Bottles, docs links and numbers, Lutris script check |
 | Translation | README in German and English; script messages in English with German where users see them (to be decided with the first script) |
 
 ## 5. Domain rules
@@ -117,7 +117,7 @@ The maintainer may delegate merging of pull requests that touch no human gate to
 6. **No AI-session links.** This repository is public: no session URLs, session trailers or project-thread links in commits, pull requests, issues or docs (Agent-Teams `general/rules/no-session-links.md`). Check `git log` before every push.
 7. **Keep the pull request template whole**, including the full "Human gates" list.
 8. **Labels:** one milestone (`m0`, `m1`, …), the areas (`area:ci`, `area:docs`, `area:install`, `area:wine`), one kind (`step`, `fix`, `ui-round`, `retro`), and `human-gate` when a gate is ticked.
-9. **Checks before the first push:** `shellcheck` on every script, `reuse lint`, `tools/check-forbidden-files.sh`. Scripted bulk edits print their match count and stop when it is unexpected.
+9. **Checks before the first push:** `shellcheck` on every script, `reuse lint`, `tools/check-forbidden-files.sh`, `tools/test-scripts.sh`, `tools/check-docs.py` and `tools/check-lutris.py`. Scripted bulk edits print their match count and stop when it is unexpected.
 10. **Definition of done:** CI green, docs updated, `docs/DECISIONS.md` updated for any decision, no `TODO` without an issue reference, SPDX licence header on every script, every commit signed off under the DCO (`git commit -s`) by the person who submits it. Agents of the maintainer's team sign off every commit in his own git identity as committer (standing permission, D-002), never in their own or anyone else's name.
 11. **Version numbers** are `MAJOR.YYMMDD.N` from `tools/build-version.sh` (D-004). No step pull request edits a version file.
 12. **Verify, don't guess:** check Wine, winetricks and SSE behaviour against real documentation or an observed run; record the Wine version every finding was made with.

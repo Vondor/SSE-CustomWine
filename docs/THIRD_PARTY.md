@@ -18,6 +18,14 @@ Compatible with GPL-3.0-or-later: GPL-2.0-or-later, GPL-3.0-or-later, LGPL-2.1-o
 
 SteuerSparErklärung and the Windows components winetricks fetches keep their own licences; this project ships none of them.
 
+## Tools used only in CI and local checks (not shipped, not needed by users)
+
+| Name | Licence | Why |
+|---|---|---|
+| ShellCheck | GPL-3.0-or-later | checks every shell script |
+| REUSE tool (`pipx run reuse`) | Apache-2.0 AND CC0-1.0 AND CC-BY-SA-4.0 AND GPL-3.0-or-later | checks licence headers |
+| PyYAML (Ubuntu package `python3-yaml`) | MIT | `tools/check-lutris.py` reads the Lutris install scripts |
+
 ## Direct dependencies
 
 | Name | Version | Licence | Why | Approved (Q-n / D-n) |

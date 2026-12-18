@@ -1,0 +1,168 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 SSE-CustomWine contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Tests the install scripts without Wine, Bottles or SSE: small stand-in
+# commands (stubs) for wine, wineboot, winecfg and xdg-user-dir record what
+# they were asked and create the folders a real Wine prefix would have. The
+# tests check option handling, error messages, the never-overwrite rule
+# (AGENTS.md §3.1 rule 7), the Documents link (D-012), the VC140.CRT stand-in
+# (O-001) and that no script reads from the keyboard (no activation code,
+# rule 13). They run in CI and locally:
+#
+#   sh tools/test-scripts.sh
+
+set -eu
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d "${TMPDIR:-/tmp}/sse-test.XXXXXX")
+trap 'rm -rf "$work"' EXIT INT TERM
+
+passed=0
+failed=0
+ok() { passed=$((passed + 1)); printf 'ok    %s\n' "$1"; }
+bad() { failed=$((failed + 1)); printf 'FAIL  %s\n' "$1"; [ -z "${2:-}" ] || printf '      %s\n' "$2"; }
+
+# run NAME SCRIPT ARGS...: runs a script with the stubs first in PATH, a fake
+# HOME and stdin closed; sets $rc and $out (stdout and stderr together).
+run() {
+    script=$1
+    shift
+    set +e
+    out=$(HOME="$work/home" USER=tester PATH="$work/stubs:$PATH" WINE_STUB_VERSION="${WINE_STUB_VERSION:-wine-11.0}" \
+        sh "$root/$script" "$@" </dev/null 2>&1)
+    rc=$?
+    set -e
+}
+expect_fail() { # NAME PATTERN
+    if [ "$rc" -ne 0 ] && printf '%s' "$out" | grep -q -- "$2"; then ok "$1"; else bad "$1" "exit $rc: $out"; fi
+}
+check() { # NAME COMMAND...: passes when the command succeeds
+    name=$1
+    shift
+    if "$@"; then ok "$name"; else bad "$name"; fi
+}
+expect_ok() { # NAME PATTERN
+    if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q -- "$2"; then ok "$1"; else bad "$1" "exit $rc: $out"; fi
+}
+
+# --- stubs -------------------------------------------------------------
+mkdir -p "$work/stubs" "$work/home/Documents"
+cat >"$work/stubs/wine" <<'EOF'
+#!/bin/sh
+[ "${1:-}" = "--version" ] && { echo "$WINE_STUB_VERSION"; exit 0; }
+echo "wine $*" >>"$WINEPREFIX/stub.log"
+EOF
+cat >"$work/stubs/wineboot" <<'EOF'
+#!/bin/sh
+# Creates what a new prefix has: an empty Documents folder (as Wine does when
+# it cannot link it) and the side-by-side manifests folder.
+mkdir -p "$WINEPREFIX/drive_c/users/$USER/Documents" "$WINEPREFIX/drive_c/windows/winsxs/manifests"
+echo "wineboot $* WINEDLLOVERRIDES=${WINEDLLOVERRIDES:-}" >>"$WINEPREFIX/stub.log"
+EOF
+cat >"$work/stubs/winecfg" <<'EOF'
+#!/bin/sh
+echo "winecfg $*" >>"$WINEPREFIX/stub.log"
+EOF
+cat >"$work/stubs/xdg-user-dir" <<'EOF'
+#!/bin/sh
+echo "$HOME/Documents"
+EOF
+chmod +x "$work/stubs/"*
+
+# --- sse-install.sh ----------------------------------------------------
+s=sse-install.sh
+
+run $s --help
+expect_ok "$s --help shows the options" "--installer FILE"
+
+run $s
+expect_fail "$s without --year stops" "please give the tax year"
+
+run $s --year 26
+expect_fail "$s rejects a wrong year" "please give the tax year"
+
+run $s --year 2026
+expect_fail "$s without --installer stops" "please give the installer"
+
+run $s --year 2026 --installer "$work/missing.exe"
+expect_fail "$s with a missing installer file stops" "installer not found"
+
+run $s --year 2026 --frobnicate
+expect_fail "$s rejects an unknown option" "unknown option"
+
+# The never-overwrite rule: an existing prefix is left exactly as it was.
+mkdir -p "$work/existing/drive_c"
+echo "user data" >"$work/existing/drive_c/keep.txt"
+run $s --year 2026 --no-run --prefix "$work/existing"
+expect_fail "$s refuses an existing prefix" "already exists"
+if [ "$(cat "$work/existing/drive_c/keep.txt")" = "user data" ] && [ ! -e "$work/existing/stub.log" ]; then
+    ok "$s leaves an existing prefix untouched"
+else
+    bad "$s leaves an existing prefix untouched"
+fi
+
+# A full run of the prefix steps against the stubs.
+p="$work/home/.local/share/sse-customwine/sse-2026"
+run $s --year 2026 --no-run
+expect_ok "$s --no-run prepares a prefix" "The prefix is ready."
+check "$s uses the default prefix folder (Q-001)" test -d "$p"
+check "$s turns off mscoree and mshtml while creating the prefix (O-010)" \
+    grep -q 'WINEDLLOVERRIDES=mscoree=;mshtml=' "$p/stub.log"
+check "$s sets Windows 11 (O-003)" grep -q 'winecfg -v win11' "$p/stub.log"
+docs="$p/drive_c/users/tester/Documents"
+if [ -L "$docs" ] && [ "$(readlink -f "$docs")" = "$(readlink -f "$work/home/Documents")" ]; then
+    ok "$s links the prefix's Documents to the real one (D-012)"
+else
+    bad "$s links the prefix's Documents to the real one (D-012)"
+fi
+n=$(find "$p/drive_c/windows/winsxs/manifests" -name '*_microsoft.vc140.crt_*.manifest' | wc -l)
+check "$s writes the two VC140.CRT stand-ins (O-001)" test "$n" -eq 2
+if grep -l -i 'file name=\|<file ' "$p/drive_c/windows/winsxs/manifests/"*.manifest >/dev/null 2>&1; then
+    bad "the VC140.CRT stand-ins list no files"
+else
+    ok "the VC140.CRT stand-ins list no files"
+fi
+
+# The Wine version note (D-013): Wine 10 gets a note, Wine 11 none.
+if printf '%s' "$out" | grep -q "tested with Wine 11"; then bad "$s: no Wine note with Wine 11"; else ok "$s: no Wine note with Wine 11"; fi
+WINE_STUB_VERSION="wine-10.0 (Ubuntu 10.0~repack)" run $s --year 2025 --no-run
+expect_ok "$s: a note (not an error) with Wine 10" "tested with Wine 11"
+
+# --- bottles/sse-bottles.sh ---------------------------------------------
+s=bottles/sse-bottles.sh
+touch "$work/installer.exe"
+
+run $s --help
+expect_ok "$s --help shows the options" "--keep-help-sandbox"
+
+run $s --installer "$work/installer.exe"
+expect_fail "$s without --year stops" "please give the tax year"
+
+run $s --year 2026
+expect_fail "$s without --installer stops" "please give the installer"
+
+run $s --year 2026 --installer "$work/installer.exe" --bottle 'my bottle'
+expect_fail "$s rejects a bottle name with spaces" "only letters, digits"
+
+run $s --year 2026 --frobnicate
+expect_fail "$s rejects an unknown option" "unknown option"
+
+# Without Flatpak the script stops with a hint (PATH without flatpak).
+set +e
+out=$(HOME="$work/home" PATH="$work/stubs" /bin/sh "$root/$s" --year 2026 --installer "$work/installer.exe" </dev/null 2>&1)
+rc=$?
+set -e
+expect_fail "$s without Flatpak says how to install it" "Flatpak is not installed"
+
+# --- every script ------------------------------------------------------
+# No script reads from the keyboard: the activation code is typed into SSE
+# itself, never into a script (AGENTS.md §3.1 rule 13).
+readers=$(git -C "$root" ls-files '*.sh' | while read -r f; do
+    grep -n -E '(^|[;&|[:space:]])read([[:space:]]|$)' "$root/$f" \
+        | grep -v -E '^[0-9]+:[[:space:]]*#' | grep -v -E 'while (IFS= )?read -r' | sed "s#^#$f:#"
+done)
+if [ -z "$readers" ]; then ok "no script reads input from the keyboard"; else bad "no script reads input from the keyboard" "$readers"; fi
+
+printf '\n%s passed, %s failed\n' "$passed" "$failed"
+[ "$failed" -eq 0 ]

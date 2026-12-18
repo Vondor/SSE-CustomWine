@@ -21,6 +21,9 @@ user's SSE installer ──► install script ──► prefix for tax year N �
 | `bottles/sse-bottles.sh` (M5) | the same recipe in a new bottle of Bottles (Flatpak), through `bottles-cli`; grants Bottles access to the documents folder | Bottles, Flatpak, 7-Zip |
 | recipe (planned, M1–M2) | winetricks verbs and `.reg` files, each with the reason it is needed | observations |
 | `tools/check-forbidden-files.sh` | CI guard against committing installers, prefixes, DLLs, certificates, logs | git |
+| `tools/test-scripts.sh` | CI: runs `sse-install.sh` and `bottles/sse-bottles.sh` against stand-ins for Wine and Bottles | sh, git |
+| `tools/check-docs.py` | CI: relative links and anchors in the docs, and that every D-, Q- and O-number named exists | Python 3, git |
+| `tools/check-lutris.py` | CI: the Lutris install scripts parse and keep the recipe steps | Python 3, PyYAML |
 | `tools/build-version.sh` | build number `MAJOR.YYMMDD.N` | git |
 
 ## Data storage
