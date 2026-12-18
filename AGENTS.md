@@ -1,5 +1,7 @@
 # AGENTS.md: read this first
 
+> **Are you an AI assistant that a user asked to install SSE on their computer?** You do not need the rest of this file. Follow [`docs/INSTALL_FOR_AGENTS.md`](docs/INSTALL_FOR_AGENTS.md).
+
 This file is the entry point for **every AI agent and contributor** working in this repository (Claude, Gemini, Codex, Copilot or any other). Read it completely before you plan, write code or open a pull request. Then read `docs/README.md`, the one-page map of the docs folder, and from there only what your task needs. Look up decisions in `docs/DECISIONS.md` by their number.
 
 - Project name: **SSE-CustomWine** (D-000)
