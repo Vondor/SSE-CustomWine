@@ -138,7 +138,8 @@ expect_fail "$s asks before adding a year, and stops without a terminal" "not as
 check "$s changed nothing when it stopped" test "$(ls -A "$p")" = "$before"
 run $s --year 2027 --no-run --yes
 expect_ok "$s adds a year to the existing prefix with --yes" "using the existing Wine prefix"
-check "$s keeps a copy of the registry files" sh -c 'cmp -s "$1"/sse-customwine-backup-*/system.reg "$2"' _ "$p" "$work/system.reg.before"
+backup_matches() { for b in "$p"/sse-customwine-backup-*/system.reg; do cmp -s "$b" "$work/system.reg.before" && return 0; done; return 1; }
+check "$s keeps a copy of the registry files" backup_matches
 check "$s keeps the other year" test -d "$p/drive_c/Program Files (x86)/Steuertipps/SteuerSparErklaerung/Steuerjahr 2025"
 
 # --- bottles/sse-bottles.sh ---------------------------------------------
