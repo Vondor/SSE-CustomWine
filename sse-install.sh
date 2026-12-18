@@ -74,7 +74,12 @@ mkdir -p "$(dirname "$prefix")"
 # the self-extracting installer) is a 64-bit program, and SSE asks for
 # "Windows 10 64-Bit or newer".
 say "Step 1/3: creating the Wine prefix (this can take a minute) ..."
-wineboot -i >/dev/null 2>&1 || die "wineboot failed. Run 'WINEPREFIX=$prefix wineboot -i' to see Wine's messages."
+# Wine builds from WineHQ (not the distribution's) ask to download Wine-Mono
+# and Wine-Gecko while the prefix is created. SSE needs neither (O-010), so
+# the script turns off the two DLLs that trigger the question, only for this
+# step.
+WINEDLLOVERRIDES="mscoree=;mshtml=" wineboot -i >/dev/null 2>&1 \
+    || die "wineboot failed. Run 'WINEPREFIX=$prefix wineboot -i' to see Wine's messages."
 
 # Tax cases belong in the user's real documents folder, not inside the prefix
 # (D-012): then they survive a new prefix, are in the user's normal backups,
