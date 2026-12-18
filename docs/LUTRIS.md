@@ -5,13 +5,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # SSE with Lutris
 
-[`lutris/steuersparerklaerung-2026.yaml`](../lutris/steuersparerklaerung-2026.yaml) installs SteuerSparErklärung 2026 the same way as `sse-install.sh`, but from inside Lutris. Tested on the test VM with Lutris 0.5.22 (Kubuntu 26.10) and Wine 10.0 from the distribution (O-008).
+[`lutris/steuersparerklaerung-2026.yaml`](../lutris/steuersparerklaerung-2026.yaml) installs SteuerSparErklärung 2026 the same way as `sse-install.sh`, but from inside Lutris. Tested on the test VM with Lutris 0.5.22 (Kubuntu 26.10), with WineHQ's Wine 11.0 (the baseline, D-013) and with the distribution's Wine 10.0 (O-008, O-011).
 
 ## Before you start
 
-1. Install Lutris and Wine from your distribution (Kubuntu/Ubuntu: `sudo apt install lutris wine wine64`).
+1. Install Lutris (Kubuntu/Ubuntu: `sudo apt install lutris`) and Wine 11: WineHQ's `winehq-stable` package (https://gitlab.winehq.org/wine/wine/-/wikis/Download) or your distribution's Wine 11. Wine 10 from the distribution (`sudo apt install wine wine64`) is the fallback if SSE does not work for you with Wine 11.
 2. Start Lutris once and let it finish its first update (it downloads its runtime parts; the install stops with a "runtime component is not installed" message without them).
-3. In Lutris, open **Einstellungen / Preferences → Runner → Wine** and set **Wine version** to **System**. This project uses your distribution's Wine (D-005). Without it, Lutris uses its default, a Proton build. (An install script cannot choose system Wine itself in Lutris 0.5.22 and 0.5.23, because of a Lutris bug fixed after 0.5.23.)
+3. In Lutris, open **Einstellungen / Preferences → Runner → Wine** and set **Wine version** to **System**, that is the `wine` you installed (D-005, D-013). If you keep WineHQ's Wine next to another one, choose **Custom** instead and give `/opt/wine-stable/bin/wine` (that is how it was tested). Without it, Lutris uses its default, a Proton build. (An install script cannot choose system Wine itself in Lutris 0.5.22 and 0.5.23, because of a Lutris bug fixed after 0.5.23.)
 4. Download the SSE installer from the vendor yourself.
 
 ## Install

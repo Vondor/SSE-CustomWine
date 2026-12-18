@@ -2,7 +2,7 @@
 
 This page is for an AI assistant (Claude, ChatGPT, Gemini or another) that a person asks to install SteuerSparErklärung (SSE) on their Linux computer with this repository, for example by giving it only the repository link. It is not about working on this repository; for that, read [`AGENTS.md`](../AGENTS.md).
 
-Status: **Alpha**. The recipe has been tested only on Kubuntu 26.10 with Wine 10.0 and SSE 32.22.17 (Steuerjahr 2026). Say so to the user, and tell them about other distributions that they are untested.
+Status: **Alpha**. The recipe has been tested only on Kubuntu 26.10, with WineHQ's Wine 11.0 (the baseline, D-013) and with Wine 10.0, for SSE 32.22.17 (Steuerjahr 2026) and 31.33.49 (Steuerjahr 2025). Say so to the user, and tell them about other distributions that they are untested.
 
 ## Rules you must keep
 
@@ -25,20 +25,24 @@ command -v 7z || echo "no 7z"
 ```
 
 - The machine must be `x86_64`. SSE is a 64-bit Windows program.
-- Wine 9 or newer is needed (the script sets Windows 11 mode, O-003).
+- Wine 11 is the tested baseline (D-013). Wine 10 also worked; Wine 9 or newer is the minimum (the script sets Windows 11 mode, O-003).
 - The user must run the script from their own desktop session (a terminal on their desktop), so that SSE's windows appear on their screen.
 
 ### 2. Install Wine and 7-Zip (ask first)
 
-| Distribution | Command | Tested |
+Preferred: Wine 11. If the distribution ships Wine 11 or newer, use its package. Otherwise use WineHQ's `winehq-stable` package, set up as WineHQ's download page describes for the user's distribution (https://gitlab.winehq.org/wine/wine/-/wikis/Download); it replaces the distribution's Wine. Install 7-Zip from the distribution.
+
+If SSE does not work for the user with Wine 11, Wine 10 is the fallback (it also worked in the tests): install it into a new prefix (`--prefix`), never over the existing one.
+
+| Distribution | Command (distribution Wine) | Tested |
 |---|---|---|
-| Kubuntu / Ubuntu 26.04 or newer, Debian 13 | `sudo apt install wine wine64 7zip` | Kubuntu 26.10: yes |
+| Kubuntu / Ubuntu 26.04 or newer, Debian 13 | `sudo apt install wine wine64 7zip` (Wine 10 on Ubuntu 26.10) | Kubuntu 26.10: yes |
 | Older Ubuntu / Debian | `sudo apt install wine wine64 p7zip-full` | no |
 | Fedora | `sudo dnf install wine p7zip p7zip-plugins` | no |
 | Arch, Manjaro | `sudo pacman -S wine 7zip` | no |
 | openSUSE | `sudo zypper install wine 7zip` | no |
 
-If the distribution's Wine is older than 9, point the user to WineHQ's packages for their distribution (https://gitlab.winehq.org/wine/wine/-/wikis/Download). Do not pick an unofficial repository.
+Do not pick an unofficial Wine repository.
 
 ### 3. Get the repository and the installer
 
@@ -87,3 +91,13 @@ SSE puts an icon on the desktop. Tell the user how to start it later; the script
 | Copy and paste does not reach SSE | Start SSE from the desktop icon or a terminal in the user's desktop session, not over SSH. |
 
 Background for every step, with the evidence: [`docs/OBSERVATIONS.md`](OBSERVATIONS.md).
+
+## When something goes wrong: report it
+
+This project welcomes error reports. If the install fails or SSE misbehaves and the steps above do not help, offer to help the user open an issue at https://github.com/Vondor/SSE-CustomWine/issues (they file it with their own GitHub account, or you do with their go-ahead). Put in:
+
+- distribution and version, `wine --version`, the SSE version (installer file name), and the way of installing (script, Lutris, Bottles and its runner),
+- the step that failed and the exact error message,
+- at most a short excerpt of Wine's output.
+
+Clean it first: no activation code, no tax data or case names, no names, user names, addresses or tax numbers, and no personal paths (write `/home/<user>/…`). Never attach a whole log, a prefix or files from it. Developers who already have a fix are welcome to open a pull request directly; see [`AGENTS.md`](../AGENTS.md).
