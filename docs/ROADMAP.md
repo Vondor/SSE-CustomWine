@@ -38,7 +38,7 @@
 
 - M5.2 Lutris: `lutris/steuersparerklaerung-2026.yaml` and `docs/LUTRIS.md`. Tested on the test VM with Lutris 0.5.22 and system Wine 10.0: installs, starts at the activation dialog, cases in `~/Documents` (O-008). Publishing on lutris.net is the maintainer's step. Status: done. PR: #6
 
-- M5.3 Bottles (Flatpak): `bottles/sse-bottles.sh` and `docs/BOTTLES.md`. Install and the documents folder work; SSE crashes under Bottles' only plain runner, Wine 11.0, after the trial start or activation dialog (O-009). Status: blocked. PR: (this PR, draft)
+- M5.3 Bottles (Flatpak): `bottles/sse-bottles.sh` and `docs/BOTTLES.md`. With Kron4ek's plain Wine 11.21 runner: install, trial start, case list from the documents folder and tax module work on the test VM; Bottles' built-in Wine 11.0 does not (O-009). Open: empty help panels under Bottles on the test VM. Status: in review. PR: (this PR)
 
 ## M6: upgrade from the previous tax year (sketch)
 

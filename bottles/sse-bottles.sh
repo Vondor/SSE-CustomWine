@@ -14,6 +14,7 @@
 #   --year YEAR         tax year ("Steuerjahr") of the installer, e.g. 2026
 #   --installer FILE    the SSE installer you downloaded (.exe)
 #   --bottle NAME       name of the new bottle (default: SSE-YEAR)
+#   --runner NAME       Bottles runner to use (default: the newest kron4ek-wine-X.Y-amd64)
 #
 # What it changes outside the new bottle: it allows Bottles to read and write
 # your documents folder (a Flatpak permission, "flatpak override --user
@@ -30,13 +31,15 @@ app_id=com.usebottles.bottles
 year=""
 installer=""
 bottle=""
+runner=""
 
 while [ $# -gt 0 ]; do
     case "$1" in
         --year) [ $# -ge 2 ] || die "--year needs a value, e.g. --year 2026"; year=$2; shift 2 ;;
         --installer) [ $# -ge 2 ] || die "--installer needs the path of the SSE .exe"; installer=$2; shift 2 ;;
         --bottle) [ $# -ge 2 ] || die "--bottle needs a name"; bottle=$2; shift 2 ;;
-        -h|--help) sed -n '5,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --runner) [ $# -ge 2 ] || die "--runner needs a name from 'bottles-cli list components'"; runner=$2; shift 2 ;;
+        -h|--help) sed -n '5,23p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "unknown option '$1'. See: $0 --help" ;;
     esac
 done
@@ -66,11 +69,15 @@ if [ -e "$bottle_dir" ]; then
     die "a bottle named $bottle already exists ($bottle_dir). This script never changes an existing bottle. Choose another name with --bottle."
 fi
 
-# Runner: plain Wine (D-005). Bottles 67 ships WineHQ's Wine as a Flatpak
-# extension and lists it as "sys-wine-<version>"; its other runners (soda,
-# caffe, GE-Proton) are patched builds this project does not use.
-runner=$(bcli list components 2>/dev/null | sed -n 's/^- \(sys-wine-[0-9.]*\)$/\1/p' | sort -V | tail -n 1)
-[ -n "$runner" ] || die "Bottles offers no plain Wine runner (sys-wine-...). Update Bottles (flatpak update $app_id) and try again."
+# Runner: plain Wine (D-005). Kron4ek's "kron4ek-wine-X.Y-amd64" builds are
+# upstream Wine without extra patches (the "-staging" and "-staging-tkg"
+# variants are not used). Bottles' built-in "sys-wine-11.0" crashes SSE after
+# "Testversion starten", and "soda" is based on Valve's Wine (O-009).
+# bottles-cli cannot download runners, so the user installs one in Bottles.
+if [ -z "$runner" ]; then
+    runner=$(bcli list components 2>/dev/null | sed -n 's/^- \(kron4ek-wine-[0-9.]*-amd64\)$/\1/p' | sort -V | tail -n 1)
+fi
+[ -n "$runner" ] || die "no Kron4ek Wine runner installed in Bottles. In Bottles open Preferences > Runner > Kron4ek, download the newest 'kron4ek-wine-...-amd64' (without 'staging'), then run this script again."
 say "Bottles runner: $runner"
 
 real_docs=$(xdg-user-dir DOCUMENTS 2>/dev/null || true)
@@ -96,12 +103,17 @@ bcli new --bottle-name "$bottle" --environment application --runner "$runner" --
 # Step 3: Windows 11 (O-003) and the VC140.CRT stand-in that SSE's own
 # setup.exe needs (O-001; contains nothing from Microsoft).
 say "Step 3/5: setting Windows 11 and adding the VC140.CRT assembly stand-in ..."
-bcli edit -b "$bottle" --win win11 >/dev/null 2>&1 || die "could not set the Windows version of $bottle."
-# Under Bottles' Wine 11.0, SSE quits right after loading Qt's Windows 11
-# style (qmodernwindowsstyle.dll); with Qt's older Windows style it starts
-# (O-009). The setting is kept in the bottle's environment variables.
-bcli edit -b "$bottle" --env-var QT_STYLE_OVERRIDE=windowsvista >/dev/null 2>&1 \
-    || die "could not set QT_STYLE_OVERRIDE for $bottle."
+# With some runners (seen with Kron4ek's) the first attempt right after
+# creating the bottle changes nothing, and a second one works. So check the
+# registry and try up to three times. Wine writes system.reg a moment later.
+win11_set() { grep -q '"CurrentBuild"="22000"' "$bottle_dir/system.reg" 2>/dev/null; }
+attempt=0
+until win11_set; do
+    attempt=$((attempt + 1))
+    [ "$attempt" -le 3 ] || die "could not set the Windows version of $bottle."
+    bcli edit -b "$bottle" --win win11 >/dev/null 2>&1 || true
+    for _ in 1 2 3 4 5 6 7 8 9 10; do win11_set && break; sleep 2; done
+done
 vc_version=14.40.33810.0
 manifests="$bottle_dir/drive_c/windows/winsxs/manifests"
 [ -d "$manifests" ] || die "Wine did not create $manifests."
@@ -126,6 +138,10 @@ for profile in "$bottle_dir"/drive_c/users/*; do
     [ "$(basename "$profile")" = Public ] && continue
     docs="$profile/Documents"
     if [ -d "$docs" ] && [ ! -L "$docs" ]; then
+        # Soda runners (Proton-style profile) put empty Downloads, Music,
+        # Pictures, Templates and Videos folders in Documents. Only empty
+        # folders are removed; anything else stops the script.
+        find "$docs" -mindepth 1 -maxdepth 1 -type d -empty -delete
         [ -z "$(ls -A "$docs")" ] || die "$docs is not empty; not replacing it."
         rmdir "$docs"
     fi
@@ -162,6 +178,7 @@ say "SSE is installed in the bottle $bottle. Starting it now."
 say "SSE asks for your activation code (Freischaltcode) in the window 'Programm freischalten'."
 say "Type it there yourself. Dieses Skript fragt nie nach deinem Freischaltcode und speichert ihn nicht."
 say "Your tax cases are saved in $real_docs/Steuerfälle."
+say "If SSE closes the first time after 'Testversion starten' or the code, start it again from Bottles (O-009)."
 say ""
 say "Later, start it from Bottles (bottle $bottle, program '$name') or with:"
 say "  flatpak run --command=bottles-cli $app_id run -b $bottle -p '$name'"

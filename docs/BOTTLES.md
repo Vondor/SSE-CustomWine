@@ -5,9 +5,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # SSE with Bottles
 
-> **Status: blocked.** The install and the documents folder work, but SSE crashes under Bottles' Wine 11.0 runner after the activation dialog (O-009). WineHQ's own Wine 11.0 runs SSE fine (O-010), so the problem is specific to the Bottles Flatpak. Use `sse-install.sh` or Lutris for now.
+> **Status: works, one open point.** With Kron4ek's plain Wine runner the install, the trial start, the case list from `~/Documents` and the tax module work on the test VM. On the test VM the welcome text and the help panels ("Eingabehilfe", "Steuertipps") stay empty under Bottles; they show with the script's prefix (O-009). Bottles' built-in `sys-wine-11.0` runner does not work with SSE.
 
-[`bottles/sse-bottles.sh`](../bottles/sse-bottles.sh) installs SteuerSparErklärung into a new bottle of [Bottles](https://usebottles.com) (the Flatpak from Flathub), with the same recipe as `sse-install.sh`. Tested on the test VM with Bottles 67.12 and its plain WineHQ runner `sys-wine-11.0` (O-009).
+[`bottles/sse-bottles.sh`](../bottles/sse-bottles.sh) installs SteuerSparErklärung into a new bottle of [Bottles](https://usebottles.com) (the Flatpak from Flathub), with the same recipe as `sse-install.sh`. Tested on the test VM with Bottles 67.12 and the runner `kron4ek-wine-11.21-amd64` (O-009). A working Bottles setup with a Kron4ek runner is also described by the [Move To Linux guide](https://www.movetolinux.de/anwendungen/bueroprogramme/39-steuersparerklaerung), which pointed the way here.
 
 Bottles has no file format for third-party installers; its own installer catalogue is maintained by the Bottles project. So this is a shell script that drives Bottles through its command line (`bottles-cli`). Afterwards the bottle and the program appear in Bottles as usual.
 
@@ -15,7 +15,8 @@ Bottles has no file format for third-party installers; its own installer catalog
 
 1. Install Flatpak, Bottles and 7-Zip (Kubuntu/Ubuntu: `sudo apt install flatpak 7zip`, then `flatpak install flathub com.usebottles.bottles`).
 2. Start Bottles once and let it finish its first setup.
-3. Download the SSE installer from the vendor yourself.
+3. In Bottles open **Preferences → Runner → Kron4ek** and download the newest `kron4ek-wine-…-amd64` (the plain one, not `staging` or `staging-tkg`). The script uses the newest of these it finds. Bottles' own command line cannot download runners.
+4. Download the SSE installer from the vendor yourself.
 
 ## Install
 
@@ -26,8 +27,8 @@ bottles/sse-bottles.sh --year 2026 --installer ~/Downloads/Win-SteuerSparErklaer
 The script:
 
 1. allows Bottles to use your documents folder (see below),
-2. creates the bottle `SSE-2026` with the "Application" environment and Bottles' plain Wine runner (`sys-wine-…`, WineHQ's Wine; D-005),
-3. sets Windows 11 and adds the VC140.CRT stand-in (O-001, O-003), and sets `QT_STYLE_OVERRIDE=windowsvista` in the bottle's environment variables (O-009),
+2. creates the bottle `SSE-2026` with the "Application" environment and the Kron4ek runner (plain upstream Wine; D-005); `--runner NAME` picks another one,
+3. sets Windows 11 and adds the VC140.CRT stand-in (O-001, O-003),
 4. links the bottle's `Documents` folder to your real documents folder,
 5. unpacks the installer and installs SSE's MSI package (O-004), adds "SteuerSparErklärung 2026" to the bottle's programs and starts it.
 
@@ -45,4 +46,6 @@ Your cases then land in `~/Documents/Steuerfälle` (D-012). Bottles only removes
 ## Known differences
 
 - Bottles' settings page may still show "Windows 10" for the bottle; the bottle's registry says Windows 11 (build 22000), which is what SSE reads.
-- With `QT_STYLE_OVERRIDE=windowsvista`, SSE uses Qt's older Windows look instead of the Windows 11 look.
+- On the test VM, the first start after the install closed SSE right after "Testversion starten"; every later start worked (O-009). If that happens to you, start it again from Bottles; if it happens while you type the activation code, type it again.
+- Bottles' "Application" environment installs fonts, Wine-Mono, Wine-Gecko and turns on DXVK in the bottle. SSE does not need them; the script leaves Bottles' defaults alone.
+- If SSE does not work for you with the newest Kron4ek runner, try an older one (for example a 10.x build) with `--runner`.

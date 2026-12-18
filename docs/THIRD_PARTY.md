@@ -13,7 +13,7 @@ Compatible with GPL-3.0-or-later: GPL-2.0-or-later, GPL-3.0-or-later, LGPL-2.1-o
 | Wine / wine-staging | LGPL-2.1-or-later | runs SSE |
 | winetricks | LGPL-2.1-or-later | installs Windows components from their official source |
 | Lutris (optional, Ubuntu package `lutris`) | GPL-3.0-or-later | runs `lutris/steuersparerklaerung-2026.yaml` for users who install through Lutris (O-008); the shell script does not need it |
-| Bottles (optional, Flatpak `com.usebottles.bottles` from Flathub) | GPL-3.0-or-later | runs `bottles/sse-bottles.sh` for users who manage Windows programs with Bottles (O-009); the shell script does not need it |
+| Bottles (optional, Flatpak `com.usebottles.bottles` from Flathub; the user downloads a Kron4ek Wine runner inside Bottles) | GPL-3.0-or-later | runs `bottles/sse-bottles.sh` for users who manage Windows programs with Bottles (O-009); the shell script does not need it |
 | 7-Zip (`7z`, Ubuntu package `7zip`) | LGPL-2.1-or-later (parts BSD-3-Clause; unRAR code not used) | unpacks the user's SSE installer so its MSI package can be installed with Wine's `msiexec` (O-004) |
 
 SteuerSparErklärung and the Windows components winetricks fetches keep their own licences; this project ships none of them.
