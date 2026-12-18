@@ -22,7 +22,9 @@ Success looks like this: someone on a Linux desktop runs one script per tax year
 
 SSE-CustomWine is an independent community project. It is not made, endorsed or supported by the vendor of SteuerSparErklärung. It ships no part of the program.
 
-**Conservative with the user's data, liberal with the user.** A user's tax data and an already working prefix are never deleted or overwritten by a script without their say-so. A script that changes an existing prefix says first what it will change and keeps a way back (a backup copy or a new prefix beside the old one). Defaults never lower protection.
+**Conservative with the user's data, liberal with the user.** A user's tax data and an already working prefix are never deleted or overwritten by a script without their say-so. A script that changes an existing prefix says first what it will change and keeps a way back (a backup copy or a new prefix beside the old one). Defaults never lower the protection of the user's data.
+
+**Defaults for the least experienced user, choices for the experienced one** (D-015). Every default is set so that a person with no IT knowledge gets a working program with the least effort, for example SSE's help texts showing. Where such a default trades away a setting an experienced user may prefer (a sandbox, a warning, a stricter option), the script says so in plain words, the docs explain what it costs, and an option or a documented manual step changes it back. This never touches the rules about tax data, activation codes and existing prefixes above and in §3.
 
 ### Release stages
 
@@ -32,7 +34,7 @@ Work is placed in a stage, never "before or after 1.0": **Alpha** (maintainer an
 
 1. **A working, reproducible install.** The same script on the same Wine version gives the same prefix. A recipe that works "sometimes" is a bug.
 2. **Privacy and ownership.** Tax data, ELSTER certificates and activation codes stay on the user's machine, never in this repository, a log, an issue or a prompt.
-3. **Simplicity for the user.** One script, plain messages, no Wine knowledge needed.
+3. **Simplicity for the user.** One script, plain messages, no Wine knowledge needed. Defaults suit the user with no IT knowledge; experienced users get options (D-015).
 4. **Openness.** Plain shell scripts, readable `.reg` files, documented steps an agent can follow by hand.
 5. **Portability:** KDE Plasma (Kubuntu first) → GNOME → other distributions.
 6. **Speed**, never at the cost of 1 to 3.
