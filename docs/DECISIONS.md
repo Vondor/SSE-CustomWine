@@ -29,4 +29,5 @@ One row per decision. Numbers are handed out by the coordinator and never reused
 | Q-001 | Claude (Opus 5.5) | Where do the per-year prefixes live, and how are they named? | A: `~/.local/share/sse-customwine/sse-<year>` (R, XDG data dir, one folder for all years); B: `~/.wine-sse-<year>`; C: user chooses each time | |
 | Q-002 | Claude (Opus 5.5) | Which Wine is the baseline: distribution Wine, WineHQ stable, or wine-staging? | A: WineHQ stable, staging only where a needed fix is missing (R); B: wine-staging always; C: distribution package | Answered by D-013: Wine 11, WineHQ stable or the distribution's; Wine 10 as fallback |
 | Q-003 | Claude (Opus 5.5) | May the agent team self-merge pull requests here that touch no human gate (Agent-Teams `ci-failures-and-self-merge.md`)? | A: yes, once required checks are set (R); B: no, the maintainer merges everything | A (Vondor, D-011) |
-| Q-004 | Reserved | spare number | | |
+| Q-004 | Claude (Opus 5.5) | Should `bottles/sse-bottles.sh` turn off the sandbox of SSE's built-in browser by default (`QTWEBENGINE_DISABLE_SANDBOX=1`), since SSE's help texts stayed empty without it on the test VM (O-009)? | A: only on request, `--no-help-sandbox` and a hint (R, current); B: always in Bottles; C: always, also in `sse-install.sh` | |
+| Q-005 | Reserved | spare number | | |
