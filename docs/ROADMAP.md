@@ -16,7 +16,7 @@
 
 - M0.2 Repository settings, labels and the `Protect main` ruleset applied (ruleset 29920407). Status: done. PR: -
 
-- M0.3 Answers to Q-001 to Q-003 (Q-003 answered: D-011). Status: open. PR: -
+- M0.3 Answers to Q-001 to Q-003 (Q-001 answered: D-016; Q-003 answered: D-011). Status: open. PR: -
 
 - M0.4 More CI tests: the install scripts run against stand-ins for Wine and Bottles (options, error messages, never touching an existing prefix, Documents link, no keyboard input), docs links and D/Q/O numbers, and the Lutris install script's recipe steps. Status: in review. PR: (this PR)
 
@@ -47,3 +47,5 @@
 ## M6: upgrade from the previous tax year (sketch)
 
 - M6.1 On the test VM: install SSE 2025 (31.33.49) with the script into `sse-2025`, create a synthetic case, install 2026 into `sse-2026`, and check that 2026 can find and import the 2025 case across the two prefixes. First test passed: the import found the 2025 case in the shared real `Documents` folder and took its data over (O-007). Still to do with an activated 2025 and a fuller case. Status: in progress. PR: #5
+
+- M6.2 One prefix for every tax year (D-016): `sse-install.sh` and `bottles/sse-bottles.sh` add a new year to the existing prefix or bottle after asking, with a registry backup. Tested on the test VM with 2025 then 2026, both years start (O-012). Lutris not yet tested that way. Status: in review. PR: (this PR)

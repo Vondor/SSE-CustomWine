@@ -106,6 +106,14 @@ Test VM (Kubuntu 26.10), 18 Dec 2026. "Wine 11" is WineHQ's `wine-stable` 11.0 i
 - **Desktop icons.** The icons SSE's setup creates start `wine` from `PATH`. In this test that was still Wine 10.0, because WineHQ's Wine was only in `/opt`. With WineHQ's `winehq-stable` package (which replaces the distribution's Wine) or a distribution Wine 11, `wine` is Wine 11.
 - **Wine 10 as fallback.** Everything above except Bottles also worked with the distribution's Wine 10.0 before (O-005 to O-008), so the docs keep it as the fallback (D-013).
 
+## O-012: SSE 2025 and 2026 in one prefix (D-016)
+
+Test VM (Kubuntu 26.10), 19 Dec 2026, trial version, synthetic data only.
+
+- **Script, WineHQ Wine 11.0.** `sse-install.sh --year 2025` created `~/.local/share/sse-customwine/SteuerSparErklaerung` and installed 2025 into `Program Files (x86)\Steuertipps\SteuerSparErklaerung\Steuerjahr 2025`. Then `--year 2026` on the same prefix: without a terminal and without `--yes` it stopped and changed nothing; `--year 2025` again stopped with "already installed"; with `--yes` it kept a copy of `system.reg`, `user.reg` and `userdef.reg` in `sse-customwine-backup-<time>` and installed 2026 into `Program Files\Steuertipps\SteuerSparErklaerung\Steuerjahr 2026`. Both folders are there; SSE 2026 (32.22) and SSE 2025 (31.33) each start, reach the trial and list `Dokumente\Steuerfälle`. SSE 2025 closed after its first "Testversion starten" in the shared prefix and worked on the next start, like the first-start behaviour in O-009.
+- **Bottles 67.12, `kron4ek-wine-11.21-amd64`.** `bottles/sse-bottles.sh --year 2025` created the bottle `SteuerSparErklärung` (the name with "ä" works; Bottles names the folder the same), then `--year 2026 --yes` added 2026 to it with a registry copy. Both years are in the bottle, and 2026 starts from its program entry and reaches the trial.
+- Both years' installs put their own desktop icons and do not remove the other year. Since each tax year is a separate program in its own folder, an old year stays usable; the import of last year's case works through the shared documents folder (O-007).
+
 ## Privacy note: the activation code during SSE's own setup
 
 When SSE's `setup.exe` is used (not by this script), it passes the activation code to its installer process on the command line (`-uc …`). The code is then visible in process lists (`ps`), and Wine traces with `+relay`, `+process` or similar channels can contain it. Never share process lists or traces taken during that setup. The script's path (activation inside the program) does not put the code on a command line.

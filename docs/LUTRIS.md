@@ -24,6 +24,8 @@ Lutris asks for the install folder (default `~/Games/steuersparerklarung`) and f
 
 Then click **Starten / Play**. SSE shows "Programm freischalten": type your code there yourself, or start the trial version.
 
+**Next tax year:** use SSE's own update function, or install the next year's Lutris script into the **same folder** (`~/Games/steuersparerklarung`), so all years share one prefix (D-016). Not yet tested with Lutris; the script and Bottles were tested that way (O-012).
+
 ## Where your tax cases go
 
 SSE saves cases to `Documents\Steuerfälle`. The script sets Lutris's option **"Integrate system files in the prefix"** (`desktop_integration`), so `Documents` inside the prefix is a link to your real `~/Documents` and your cases land in `~/Documents/Steuerfälle` (D-012). Lutris sets that link each time the program starts. If you turn the option off, Lutris replaces the link with a folder inside the prefix, and new cases would be saved there.

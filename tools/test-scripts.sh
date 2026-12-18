@@ -91,22 +91,18 @@ expect_fail "$s with a missing installer file stops" "installer not found"
 run $s --year 2026 --frobnicate
 expect_fail "$s rejects an unknown option" "unknown option"
 
-# The never-overwrite rule: an existing prefix is left exactly as it was.
-mkdir -p "$work/existing/drive_c"
-echo "user data" >"$work/existing/drive_c/keep.txt"
-run $s --year 2026 --no-run --prefix "$work/existing"
-expect_fail "$s refuses an existing prefix" "already exists"
-if [ "$(cat "$work/existing/drive_c/keep.txt")" = "user data" ] && [ ! -e "$work/existing/stub.log" ]; then
-    ok "$s leaves an existing prefix untouched"
-else
-    bad "$s leaves an existing prefix untouched"
-fi
+# A folder that is not a Wine prefix is refused and left as it was.
+mkdir -p "$work/notwine"
+echo "user data" >"$work/notwine/keep.txt"
+run $s --year 2026 --no-run --prefix "$work/notwine"
+expect_fail "$s refuses a folder that is not a Wine prefix" "not a Wine prefix"
+check "$s leaves that folder untouched" test "$(ls -A "$work/notwine")" = keep.txt
 
 # A full run of the prefix steps against the stubs.
-p="$work/home/.local/share/sse-customwine/sse-2026"
+p="$work/home/.local/share/sse-customwine/SteuerSparErklaerung"
 run $s --year 2026 --no-run
 expect_ok "$s --no-run prepares a prefix" "The prefix is ready."
-check "$s uses the default prefix folder (Q-001)" test -d "$p"
+check "$s uses the default prefix folder (D-016)" test -d "$p"
 check "$s turns off mscoree and mshtml while creating the prefix (O-010)" \
     grep -q 'WINEDLLOVERRIDES=mscoree=;mshtml=' "$p/stub.log"
 check "$s sets Windows 11 (O-003)" grep -q 'winecfg -v win11' "$p/stub.log"
@@ -126,8 +122,24 @@ fi
 
 # The Wine version note (D-013): Wine 10 gets a note, Wine 11 none.
 if printf '%s' "$out" | grep -q "tested with Wine 11"; then bad "$s: no Wine note with Wine 11"; else ok "$s: no Wine note with Wine 11"; fi
-WINE_STUB_VERSION="wine-10.0 (Ubuntu 10.0~repack)" run $s --year 2025 --no-run
+WINE_STUB_VERSION="wine-10.0 (Ubuntu 10.0~repack)" run $s --year 2026 --no-run --prefix "$work/w10"
 expect_ok "$s: a note (not an error) with Wine 10" "tested with Wine 11"
+
+# One prefix for every tax year (D-016): adding a year to an existing prefix.
+mkdir -p "$p/drive_c/Program Files (x86)/Steuertipps/SteuerSparErklaerung/Steuerjahr 2025"
+# The stub wineboot writes no registry; give the prefix one, as Wine would.
+[ -f "$p/system.reg" ] || echo "REGEDIT4" >"$p/system.reg"
+cp "$p/system.reg" "$work/system.reg.before"
+before=$(ls -A "$p")
+run $s --year 2025 --no-run --yes
+expect_fail "$s refuses a tax year that is already installed" "already installed"
+run $s --year 2027 --no-run
+expect_fail "$s asks before adding a year, and stops without a terminal" "not asking without a terminal"
+check "$s changed nothing when it stopped" test "$(ls -A "$p")" = "$before"
+run $s --year 2027 --no-run --yes
+expect_ok "$s adds a year to the existing prefix with --yes" "using the existing Wine prefix"
+check "$s keeps a copy of the registry files" sh -c 'cmp -s "$1"/sse-customwine-backup-*/system.reg "$2"' _ "$p" "$work/system.reg.before"
+check "$s keeps the other year" test -d "$p/drive_c/Program Files (x86)/Steuertipps/SteuerSparErklaerung/Steuerjahr 2025"
 
 # --- bottles/sse-bottles.sh ---------------------------------------------
 s=bottles/sse-bottles.sh
@@ -143,7 +155,7 @@ run $s --year 2026
 expect_fail "$s without --installer stops" "please give the installer"
 
 run $s --year 2026 --installer "$work/installer.exe" --bottle 'my bottle'
-expect_fail "$s rejects a bottle name with spaces" "only letters, digits"
+expect_fail "$s rejects a bottle name with spaces" "without spaces"
 
 run $s --year 2026 --frobnicate
 expect_fail "$s rejects an unknown option" "unknown option"
@@ -156,13 +168,14 @@ set -e
 expect_fail "$s without Flatpak says how to install it" "Flatpak is not installed"
 
 # --- every script ------------------------------------------------------
-# No script reads from the keyboard: the activation code is typed into SSE
-# itself, never into a script (AGENTS.md §3.1 rule 13).
-readers=$(git -C "$root" ls-files '*.sh' | while read -r f; do
+# No script reads from the keyboard except the yes/no question before a tax
+# year is added to an existing prefix (read -r answer): the activation code is
+# typed into SSE itself, never into a script (AGENTS.md §3.1 rule 13).
+readers=$(git -C "$root" ls-files '*.sh' | grep -v '^tools/test-scripts.sh$' | while read -r f; do
     grep -n -E '(^|[;&|[:space:]])read([[:space:]]|$)' "$root/$f" \
-        | grep -v -E '^[0-9]+:[[:space:]]*#' | grep -v -E 'while (IFS= )?read -r' | sed "s#^#$f:#"
+        | grep -v -E '^[0-9]+:[[:space:]]*#' | grep -v -E 'while (IFS= )?read -r|read -r answer$' | sed "s#^#$f:#"
 done)
-if [ -z "$readers" ]; then ok "no script reads input from the keyboard"; else bad "no script reads input from the keyboard" "$readers"; fi
+if [ -z "$readers" ]; then ok "no script reads input from the keyboard (besides yes/no)"; else bad "no script reads input from the keyboard (besides yes/no)" "$readers"; fi
 
 printf '\n%s passed, %s failed\n' "$passed" "$failed"
 [ "$failed" -eq 0 ]
