@@ -14,6 +14,6 @@ Start here instead of reading the big files in full. Each file below has one lin
 | [`GLOSSARY.md`](GLOSSARY.md) | The plain words users see, and the internal terms behind them. |
 | [`THIRD_PARTY.md`](THIRD_PARTY.md) | Every dependency with its licence, and the licence allowlist. |
 | [`THREAT_MODEL.md`](THREAT_MODEL.md) | What we protect, from whom, and what stops each threat. |
-| `OBSERVATIONS.md` (from M1) | What SSE was seen to need, with the Wine version and the evidence. |
+| [`OBSERVATIONS.md`](OBSERVATIONS.md) | What SSE was seen to need, with the Wine version and the evidence. |
 
 Add a line here for every new document.
