@@ -3,9 +3,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Installs your own copy of SteuerSparErklärung (SSE) into a new, dedicated
-# Wine prefix for one tax year, and starts the SSE installer. You click
-# through the installer and type your activation code yourself; this script
-# never asks for it, reads it or stores it (AGENTS.md §3.1 rule 13).
+# Wine prefix for one tax year, then starts the program. You type your
+# activation code yourself in the program's own "Programm freischalten"
+# dialog; this script never asks for it, reads it or stores it
+# (AGENTS.md §3.1 rule 13).
 #
 #   ./sse-install.sh --year 2026 --installer ~/Downloads/Win-SteuerSparErklaerung_32.22.17.exe
 #
@@ -14,7 +15,7 @@
 #   --installer FILE    the SSE installer you downloaded (.exe)
 #   --prefix DIR        where to create the prefix
 #                       (default: ~/.local/share/sse-customwine/sse-YEAR, Q-001)
-#   --no-run            prepare the prefix only, do not start the installer
+#   --no-run            prepare the prefix only, do not install SSE
 #
 # The prefix must not exist yet: the script never touches an existing prefix
 # (AGENTS.md §3.1 rule 7). Every recipe step names the observation behind it;
@@ -36,7 +37,7 @@ while [ $# -gt 0 ]; do
         --installer) [ $# -ge 2 ] || die "--installer needs the path of the SSE .exe"; installer=$2; shift 2 ;;
         --prefix) [ $# -ge 2 ] || die "--prefix needs a folder"; prefix=$2; shift 2 ;;
         --no-run) run_installer=0; shift ;;
-        -h|--help) sed -n '5,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '5,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "unknown option '$1'. See: $0 --help" ;;
     esac
 done
@@ -51,7 +52,10 @@ if [ "$run_installer" -eq 1 ]; then
 fi
 [ -n "$prefix" ] || prefix="${XDG_DATA_HOME:-$HOME/.local/share}/sse-customwine/sse-$year"
 
-command -v wine >/dev/null 2>&1 || die "Wine is not installed. On Kubuntu/Ubuntu: sudo apt install wine wine64 (see README)."
+command -v wine >/dev/null 2>&1 || die "Wine is not installed. On Kubuntu/Ubuntu: sudo apt install wine wine64 7zip (see README)."
+if [ "$run_installer" -eq 1 ]; then
+    command -v 7z >/dev/null 2>&1 || die "7z is not installed. It unpacks the SSE installer. On Kubuntu/Ubuntu: sudo apt install 7zip (see README)."
+fi
 
 if [ -e "$prefix" ]; then
     die "the folder $prefix already exists. This script never changes an existing prefix. Choose another folder with --prefix, or move the old one away yourself first."
@@ -72,11 +76,13 @@ mkdir -p "$(dirname "$prefix")"
 say "Step 1/3: creating the Wine prefix (this can take a minute) ..."
 wineboot -i >/dev/null 2>&1 || die "wineboot failed. Run 'WINEPREFIX=$prefix wineboot -i' to see Wine's messages."
 
-# Step 2: Windows version Windows 10. Wine 10.0 already defaults to it; set it
-# explicitly so older or newer Wine versions behave the same.
-say "Step 2/3: setting the Windows version to Windows 10 ..."
-wine reg add 'HKCU\Software\Wine' /v Version /t REG_SZ /d win10 /f >/dev/null 2>&1 \
-    || die "could not set the Windows version in $prefix."
+# Step 2: Windows version Windows 11. SSE asks for "Windows 10 64-Bit or
+# newer". With Windows 10 its setup shows a page that Microsoft's support for
+# Windows 10 has ended, which only confuses people on Linux; with Windows 11
+# it goes straight on (O-003).
+say "Step 2/3: setting the Windows version to Windows 11 ..."
+winecfg -v win11 >/dev/null 2>&1 \
+    || die "could not set the Windows version in $prefix. Wine 9 or newer is needed for Windows 11."
 
 # Step 3: an empty stand-in for the "Microsoft.VC140.CRT" side-by-side
 # assembly. SSE's setup.exe names it as a dependency in its manifest. Wine
@@ -86,8 +92,10 @@ wine reg add 'HKCU\Software\Wine' /v Version /t REG_SZ /d win10 /f >/dev/null 2>
 # installer stops with "Die Software ist mit Windows 8 nicht kompatibel!".
 # The stand-in only declares the assembly's name and version; it lists no
 # files and contains nothing from Microsoft. The C++ runtime DLLs themselves
-# ship with SSE. See docs/OBSERVATIONS.md (O-001).
-say "Step 3/3: adding the VC140.CRT assembly stand-in (fixes the 'Windows 8' stop) ..."
+# ship with SSE. This script installs the MSI directly (see below), but the
+# stand-in keeps SSE's own setup.exe working for anyone who runs it, for
+# example for a later update. See docs/OBSERVATIONS.md (O-001).
+say "Step 3/3: adding the VC140.CRT assembly stand-in (keeps SSE's setup.exe working) ..."
 vc_version=14.40.33810.0
 manifests="$prefix/drive_c/windows/winsxs/manifests"
 [ -d "$manifests" ] || die "Wine did not create $manifests. Is this a normal Wine installation?"
@@ -103,16 +111,40 @@ done
 say "The prefix is ready."
 
 if [ "$run_installer" -eq 0 ]; then
-    say "Start the installer later with:"
-    say "  WINEPREFIX='$prefix' wine '/path/to/Win-SteuerSparErklaerung_....exe'"
+    say "Install SSE later by running this script again for a new prefix."
     exit 0
 fi
 
+# Install: SSE's own setup.exe aborts under Wine with "Integerüberlauf"
+# (integer overflow, Wine bug 57537, O-004): it adds up Wine's MSI progress
+# messages, and Wine sends more progress than the total it announced, so the
+# sum passes 2^31. The setup only wraps SSE's own MSI package, which Wine's
+# msiexec installs without problems. So the script unpacks the installer with
+# 7z into a temporary folder, installs the MSI package with msiexec, and
+# deletes the temporary folder again. You activate SSE afterwards in the
+# program itself.
+work=$(mktemp -d "${TMPDIR:-/tmp}/sse-customwine.XXXXXX")
+trap 'rm -rf "$work"' EXIT INT TERM
 say ""
-say "Starting the SSE installer. Click through it as on Windows."
-say "When SSE asks for the activation code (Aktivierungscode), type it yourself."
-say "Dieses Skript fragt nie nach deinem Aktivierungscode und speichert ihn nicht."
-wine "$installer"
+say "Unpacking the installer (about 1.5 GB, this takes a minute) ..."
+7z x -y -o"$work" "$installer" 'Data/SteuerprogrammSetup/*' >/dev/null \
+    || die "7z could not unpack $installer. Is it the SSE installer (Win-SteuerSparErklaerung_....exe)?"
+msi=$(find "$work/Data/SteuerprogrammSetup" -maxdepth 1 -iname '*.msi' | head -n 1)
+[ -n "$msi" ] || die "no .msi package found in the installer. This SSE version is not supported yet; please open an issue."
+
+say "Installing SSE (Wine shows a progress window; this takes a few minutes) ..."
+wine msiexec /i "$(winepath -w "$msi")" /qb \
+    || die "the SSE package did not install. Run the script again with WINEDEBUG=err+msi to see Wine's messages."
+
+app=$(find "$prefix/drive_c/Program Files/Steuertipps" -iname 'SteuertippsCenter.exe' 2>/dev/null | head -n 1)
+[ -n "$app" ] || die "SSE was installed, but SteuertippsCenter.exe was not found in $prefix."
+
 say ""
-say "Installer closed. Start SSE from your application menu, or with:"
-say "  WINEPREFIX='$prefix' wine start /unix \"\$(find '$prefix/drive_c' -iname 'SteuerSparErklaerung*.exe' -path '*Program Files*' | head -n 1)\""
+say "SSE is installed. Starting it now."
+say "SSE asks for your activation code (Freischaltcode) in the window 'Programm freischalten'."
+say "Type it there yourself. Dieses Skript fragt nie nach deinem Freischaltcode und speichert ihn nicht."
+say ""
+say "Later, start SSE from the desktop icon or with:"
+say "  WINEPREFIX='$prefix' wine '$(winepath -w "$app")'"
+cd "$(dirname "$app")"
+wine "$(basename "$app")"

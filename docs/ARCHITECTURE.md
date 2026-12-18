@@ -16,7 +16,7 @@ user's SSE installer ──► install script ──► prefix for tax year N �
 
 | Component | Responsibility | Depends on |
 |---|---|---|
-| `sse-install.sh` (M2) | create the year's prefix, apply the recipe, run the installer up to the activation dialog | Wine |
+| `sse-install.sh` (M2) | create the year's prefix, apply the recipe, unpack the installer and install its MSI package, start SSE at its activation dialog | Wine, 7-Zip |
 | recipe (planned, M1–M2) | winetricks verbs and `.reg` files, each with the reason it is needed | observations |
 | `tools/check-forbidden-files.sh` | CI guard against committing installers, prefixes, DLLs, certificates, logs | git |
 | `tools/build-version.sh` | build number `MAJOR.YYMMDD.N` | git |
