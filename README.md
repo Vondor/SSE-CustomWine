@@ -4,7 +4,16 @@
 
 Ein Helfer, um die SteuerSparErklärung (SSE) ohne Probleme unter Linux zu installieren: reproduzierbar, mit Wine (oder wine-staging) und einem eigenen Wine-Prefix pro Steuerjahr.
 
-> **Stand: Alpha.** Es gibt noch kein fertiges Installationsskript. Den Fortschritt zeigt [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Stand: Alpha.** Das Skript `sse-install.sh` bringt den Installer bis zur Eingabe des Freischaltcodes; getestet nur auf der Test-VM (Kubuntu, Wine 10.0). Den Fortschritt zeigt [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+### Installieren (Alpha)
+
+```bash
+sudo apt install wine wine64 winetricks
+./sse-install.sh --year 2026 --installer ~/Downloads/Win-SteuerSparErklaerung_32.22.17.exe
+```
+
+Das Skript legt einen neuen Wine-Ordner unter `~/.local/share/sse-customwine/sse-2026` an (einen bestehenden fasst es nie an) und startet den Installer. Den Freischaltcode tippst du selbst ein. Warum jeder Schritt nötig ist, steht in [`docs/OBSERVATIONS.md`](docs/OBSERVATIONS.md).
 
 - Dieses Projekt enthält **keine** Teile der SteuerSparErklärung und keine Microsoft-Dateien. Du brauchst deine eigene, rechtmäßig erworbene SSE und deinen eigenen Aktivierungscode, den du selbst eintippst.
 - Die ELSTER-Übermittlung läuft über die Windows-App unter Wine, so wie unter Windows.
@@ -16,7 +25,16 @@ Ein Helfer, um die SteuerSparErklärung (SSE) ohne Probleme unter Linux zu insta
 
 A helper to install the German tax program SteuerSparErklärung (SSE) on Linux: reproducible, with plain Wine (or wine-staging) and one dedicated Wine prefix per tax year.
 
-> **Status: Alpha.** There is no finished install script yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Status: Alpha.** `sse-install.sh` takes the installer up to the activation code; tested only on the test VM (Kubuntu, Wine 10.0). See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+### Install (Alpha)
+
+```bash
+sudo apt install wine wine64 winetricks
+./sse-install.sh --year 2026 --installer ~/Downloads/Win-SteuerSparErklaerung_32.22.17.exe
+```
+
+The script creates a new Wine prefix in `~/.local/share/sse-customwine/sse-2026` (it never touches an existing one) and starts the installer. You type the activation code yourself. Why each step is needed is in [`docs/OBSERVATIONS.md`](docs/OBSERVATIONS.md). The script downloads nothing.
 
 - This project contains **no** part of SSE and no Microsoft files. You need your own legally obtained copy of SSE and your own activation code, which you type yourself.
 - ELSTER submission runs through the Windows app under Wine, as on Windows.
