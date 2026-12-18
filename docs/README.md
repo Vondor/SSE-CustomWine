@@ -15,6 +15,7 @@ Start here instead of reading the big files in full. Each file below has one lin
 | [`THIRD_PARTY.md`](THIRD_PARTY.md) | Every dependency with its licence, and the licence allowlist. |
 | [`THREAT_MODEL.md`](THREAT_MODEL.md) | What we protect, from whom, and what stops each threat. |
 | [`INSTALL_FOR_AGENTS.md`](INSTALL_FOR_AGENTS.md) | Step-by-step guide for a user's AI assistant that installs SSE with the script. |
+| [`BOTTLES.md`](BOTTLES.md) | Installing SSE into a Bottles bottle with `bottles/sse-bottles.sh` (Kron4ek Wine runner; O-009). |
 | [`LUTRIS.md`](LUTRIS.md) | Installing SSE through Lutris with the script in `lutris/`, and publishing it on lutris.net. |
 | [`OBSERVATIONS.md`](OBSERVATIONS.md) | What SSE was seen to need, with the Wine version and the evidence. |
 
