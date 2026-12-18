@@ -68,6 +68,13 @@ ruleset=$(cat <<EOF
 EOF
 )
 
+# Rulesets need a public repository (or GitHub Pro); a private one on the
+# free plan answers 403 and gets no protection at all.
+if ! err=$(gh api "repos/$repo/rulesets" 2>&1 >/dev/null); then
+    echo "Ruleset NOT applied: $err" >&2
+    echo "If $repo is private on a free plan, main stays unprotected until it is made public (maintainer's decision); then run this again." >&2
+    exit 1
+fi
 id=$(gh api "repos/$repo/rulesets" --jq '.[] | select(.name == "Protect main") | .id' | head -n 1)
 if [ -n "$id" ]; then
     echo "$ruleset" | gh api -X PUT "repos/$repo/rulesets/$id" --input - --jq '"Ruleset updated: id \(.id), \(._links.html.href)"'
