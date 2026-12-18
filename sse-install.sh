@@ -62,6 +62,12 @@ if [ -e "$prefix" ]; then
 fi
 
 say "Wine: $(wine --version)"
+# Baseline is Wine 11 (D-013, O-011). Wine 10 worked as well (O-001 to O-008),
+# so an older Wine only gets a note, not an error.
+wine_major=$(wine --version 2>/dev/null | sed -n 's/^wine-\([0-9][0-9]*\).*/\1/p')
+if [ -n "$wine_major" ] && [ "$wine_major" -lt 11 ]; then
+    say "Note: this project is tested with Wine 11 (WineHQ 'winehq-stable'). Wine 10 also worked in our tests; see README."
+fi
 say "Prefix for tax year $year: $prefix"
 
 WINEPREFIX=$prefix

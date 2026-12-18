@@ -49,10 +49,18 @@ script:
     dxvk_nvapi: false
 
   installer:
+    # WineHQ's Wine builds ask to download Wine-Mono and Wine-Gecko while
+    # the prefix is created; SSE needs neither (O-010). Turning off the two
+    # DLLs that trigger the question avoids it. (Lutris's install_mono and
+    # install_gecko options don't: in Lutris 0.5.22 they only set variables
+    # that WineHQ's Wine ignores.)
     - task:
         name: create_prefix
         prefix: $GAMEDIR
         arch: win64
+        overrides:
+          mscoree: disabled
+          mshtml: disabled
 
     # Windows 11: with Windows 10, SSE's setup shows an end-of-support page
     # (O-003). This is what "winecfg -v win11" writes.

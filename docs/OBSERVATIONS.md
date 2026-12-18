@@ -90,6 +90,22 @@ Test VM, WineHQ package `wine-stable` 11.0 (installed into `/opt/wine-stable`, n
 - WineHQ's Wine asks to download Wine-Mono while `wineboot` creates the prefix (the distribution's Wine does not ask). The question blocks the script until someone answers it. SSE needs neither Mono nor Gecko, so the script creates the prefix with `WINEDLLOVERRIDES="mscoree=;mshtml="`; the question no longer appears with Wine 11.0, and nothing changed with Wine 10.0.
 - On the terminal, Wine 11.0 prints one "GnuTLS error: Die abgefragten Daten waren nicht verfügbar." when SSE starts; no visible effect.
 
+## O-011: every way of installing on Wine 11 (test matrix)
+
+Test VM (Kubuntu 26.10), 18 Dec 2026. "Wine 11" is WineHQ's `wine-stable` 11.0 in `/opt/wine-stable` (put first in `PATH` for the script, chosen as "Custom" Wine in Lutris); the distribution's Wine 10.0 stayed installed. Trial version, synthetic cases only. "Documents" means: the prefix's `Documents` is a link to the real `~/Documents`, SSE lists the cases there, and a case saved by SSE lands there.
+
+| Way | SSE | Install | Trial start | Cases from `~/Documents` | Tax module | Notes |
+|---|---|---|---|---|---|---|
+| `sse-install.sh` | 2026 (32.22.17) | ok | ok | ok | ok | O-010 |
+| `sse-install.sh` | 2025 (31.33.49) | ok | ok | ok | ok | installs to `Program Files (x86)` (O-006) |
+| 2025 → 2026 import (script prefixes) | 2026 | n/a | ok | ok, saved `Vorjahr.ESt2026` to `~/Documents/Steuerfälle` | ok | "Die Daten wurden erfolgreich übernommen"; in the trial version |
+| Lutris 0.5.22 | 2026 | ok | ok | ok (link set at first start) | ok | Wine-Mono question during prefix creation, fixed in the script (below) |
+| Bottles 67.12, `kron4ek-wine-11.21-amd64` | 2026 | ok | ok from the second start | ok | ok, help texts empty on the VM | details and the other Bottles runners in O-009 |
+
+- **Wine-Mono question in Lutris.** WineHQ's Wine asks to download Wine-Mono while Lutris creates the prefix. Lutris's own `install_mono: "False"` and `install_gecko: "False"` do not stop it with Lutris 0.5.22 (they only set variables WineHQ's Wine ignores, and the DLL overrides they add come too late). The script's `create_prefix` task now passes `overrides: {mscoree: disabled, mshtml: disabled}`, the same as `sse-install.sh` (O-010); with it no question appeared. Not repeated with Wine 10.0.
+- **Desktop icons.** The icons SSE's setup creates start `wine` from `PATH`. In this test that was still Wine 10.0, because WineHQ's Wine was only in `/opt`. With WineHQ's `winehq-stable` package (which replaces the distribution's Wine) or a distribution Wine 11, `wine` is Wine 11.
+- **Wine 10 as fallback.** Everything above except Bottles also worked with the distribution's Wine 10.0 before (O-005 to O-008), so the docs keep it as the fallback (D-013).
+
 ## Privacy note: the activation code during SSE's own setup
 
 When SSE's `setup.exe` is used (not by this script), it passes the activation code to its installer process on the command line (`-uc …`). The code is then visible in process lists (`ps`), and Wine traces with `+relay`, `+process` or similar channels can contain it. Never share process lists or traces taken during that setup. The script's path (activation inside the program) does not put the code on a command line.

@@ -16,7 +16,7 @@ user's SSE installer ──► install script ──► prefix for tax year N �
 
 | Component | Responsibility | Depends on |
 |---|---|---|
-| `sse-install.sh` (M2; tested with Wine 10.0 and WineHQ 11.0) | create the year's prefix, apply the recipe, unpack the installer and install its MSI package, start SSE at its activation dialog | Wine, 7-Zip |
+| `sse-install.sh` (M2; baseline Wine 11, also tested with Wine 10.0; O-011) | create the year's prefix, apply the recipe, unpack the installer and install its MSI package, start SSE at its activation dialog | Wine, 7-Zip |
 | `lutris/steuersparerklaerung-2026.yaml` (M5) | the same recipe as a Lutris install script; needs Lutris's Wine version set to System | Lutris, Wine |
 | `bottles/sse-bottles.sh` (M5) | the same recipe in a new bottle of Bottles (Flatpak), through `bottles-cli`; grants Bottles access to the documents folder | Bottles, Flatpak, 7-Zip |
 | recipe (planned, M1–M2) | winetricks verbs and `.reg` files, each with the reason it is needed | observations |

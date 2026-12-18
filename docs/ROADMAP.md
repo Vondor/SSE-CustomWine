@@ -32,13 +32,15 @@
 
 - M2.2 Windows 11 instead of Windows 10 (O-003); install SSE's MSI with Wine's `msiexec` instead of SSE's `setup.exe`, which overflows on Wine's progress messages (O-004); activation in the program's own dialog. Status: done. PR: #4
 
+- M2.3 Wine 11 as the baseline for every way of installing, Wine 10 as the documented fallback (D-013): `sse-install.sh`, Lutris and Bottles tested on the test VM with Wine 11, SSE 2025 and 2026 and the 2025 → 2026 import (O-011). Status: in review. PR: (this PR)
+
 ## M5: Bottles and Lutris (sketch)
 
 - M5.1 Once the plain-Wine recipe works end to end (M3), package the same steps as a Bottles installer and a Lutris install script, so users can install the way they are used to. Test both on the test VM. Requirement (D-012): the prefix's `Documents` folder is linked to the user's real documents folder, so tax cases are saved outside the prefix; each package is tested for that. Status: in progress. PR: -
 
-- M5.2 Lutris: `lutris/steuersparerklaerung-2026.yaml` and `docs/LUTRIS.md`. Tested on the test VM with Lutris 0.5.22 and system Wine 10.0: installs, starts at the activation dialog, cases in `~/Documents` (O-008). Publishing on lutris.net is the maintainer's step. Status: done. PR: #6
+- M5.2 Lutris: `lutris/steuersparerklaerung-2026.yaml` and `docs/LUTRIS.md`. Tested on the test VM with Lutris 0.5.22, system Wine 10.0 and WineHQ Wine 11.0 (O-011): installs, starts at the activation dialog, cases in `~/Documents` (O-008). Publishing on lutris.net is the maintainer's step. Status: done. PR: #6, Wine 11 update in #9
 
-- M5.3 Bottles (Flatpak): `bottles/sse-bottles.sh` and `docs/BOTTLES.md`. With Kron4ek's plain Wine 11.21 runner: install, trial start, case list from the documents folder and tax module work on the test VM; Bottles' built-in Wine 11.0 does not (O-009). Open: empty help panels under Bottles on the test VM. Status: in review. PR: (this PR)
+- M5.3 Bottles (Flatpak): `bottles/sse-bottles.sh` and `docs/BOTTLES.md`. With Kron4ek's plain Wine 11.21 runner: install, trial start, case list from the documents folder and tax module work on the test VM; Bottles' built-in Wine 11.0 does not (O-009). Open: empty help panels under Bottles on the test VM. Status: done. PR: #7
 
 ## M6: upgrade from the previous tax year (sketch)
 

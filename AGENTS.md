@@ -1,6 +1,8 @@
 # AGENTS.md: read this first
 
-> **Are you an AI assistant that a user asked to install SSE on their computer?** You do not need the rest of this file. Follow [`docs/INSTALL_FOR_AGENTS.md`](docs/INSTALL_FOR_AGENTS.md).
+> **Are you an AI assistant that a user asked to install SSE on their computer?** You do not need the rest of this file. Follow [`docs/INSTALL_FOR_AGENTS.md`](docs/INSTALL_FOR_AGENTS.md). If something fails, error reports are welcome: help the user open an issue, cleaned of the activation code, tax data and personal details, as that guide's last section describes.
+>
+> **Are you a developer (or their agent) with a fix?** Pull requests are welcome directly; no issue is needed first. Follow this file; the maintainer reviews and merges them (§3.2).
 
 This file is the entry point for **every AI agent and contributor** working in this repository (Claude, Gemini, Codex, Copilot or any other). Read it completely before you plan, write code or open a pull request. Then read `docs/README.md`, the one-page map of the docs folder, and from there only what your task needs. Look up decisions in `docs/DECISIONS.md` by their number.
 
@@ -86,7 +88,7 @@ The maintainer may delegate merging of pull requests that touch no human gate to
 | Area | Decision |
 |---|---|
 | Language | POSIX shell or Bash scripts, checked by ShellCheck |
-| Runtime | Wine or wine-staging from the distribution or WineHQ; version tested is recorded per tax year (Q-002) |
+| Runtime | Plain Wine; baseline Wine 11 (WineHQ `winehq-stable` or the distribution's Wine 11), Wine 10 documented as fallback (D-013); version tested is recorded per tax year |
 | Wine components | winetricks verbs, fetched by winetricks from their official source on the user's machine |
 | Registry | small `.reg` files, imported with `wine regedit` |
 | Build and CI | GitHub Actions: DCO sign-off, REUSE, ShellCheck, forbidden-files check |
