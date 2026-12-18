@@ -69,6 +69,14 @@ Lutris 0.5.22 (Ubuntu package), Wine 10.0 from the distribution, test VM. The Lu
 - **Lutris drops arguments for `.msi` files.** Given the `.msi` as executable, Lutris runs `msiexec /i FILE` and loses `/qb`. The package then shows its own UI, which says "Bitte starten Sie die Installation über das 'Start'-Programm! Ein direkter Aufruf der MSI-Datei führt zu einem unvollständigen Installationsergebnis und wird daher nicht unterstützt!" The script therefore calls `msiexec` with `/i "FILE" /qb`, as `sse-install.sh` does.
 - **Documents (D-012).** Lutris's game option `desktop_integration` ("Integrate system files in the prefix") is off by default; then, at every start, Lutris replaces Wine's `Documents` link with a plain folder inside the prefix. It is a game option, not a Wine option: under `wine:` it has no effect. With `game: desktop_integration: true` Lutris links `Documents` to `~/Documents` at each start (seen: `Documents -> /home/tester/Documents`), and SSE's "Verzeichnis" listed the cases saved earlier by the script install in `~/Documents/Steuerfälle`.
 
+## O-010: SSE 2026 with WineHQ's Wine 11.0
+
+Test VM, WineHQ package `wine-stable` 11.0 (installed into `/opt/wine-stable`, next to the distribution's Wine 10.0), `sse-install.sh` run with `/opt/wine-stable/bin` first in `PATH`, new prefix.
+
+- Install, start, "Testversion starten", the case list in `~/Documents/Steuerfälle` and opening a case in the tax module all work, with Qt's Windows 11 style and without any workaround. So the crashes in Bottles (O-009) are not caused by Wine 11.0 as such, but by the Bottles Flatpak's Wine build or its environment.
+- WineHQ's Wine asks to download Wine-Mono while `wineboot` creates the prefix (the distribution's Wine does not ask). The question blocks the script until someone answers it. SSE needs neither Mono nor Gecko, so the script creates the prefix with `WINEDLLOVERRIDES="mscoree=;mshtml="`; the question no longer appears with Wine 11.0, and nothing changed with Wine 10.0.
+- On the terminal, Wine 11.0 prints one "GnuTLS error: Die abgefragten Daten waren nicht verfügbar." when SSE starts; no visible effect.
+
 ## Privacy note: the activation code during SSE's own setup
 
 When SSE's `setup.exe` is used (not by this script), it passes the activation code to its installer process on the command line (`-uc …`). The code is then visible in process lists (`ps`), and Wine traces with `+relay`, `+process` or similar channels can contain it. Never share process lists or traces taken during that setup. The script's path (activation inside the program) does not put the code on a command line.
