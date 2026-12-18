@@ -9,6 +9,7 @@ What SSE was seen to need under Wine, with the Wine version and the evidence. Pe
 | Machine | Kubuntu test VM (`kubuntu-test`), Ubuntu 26.10, Plasma 6 Wayland |
 | Wine | `wine-10.0 (Ubuntu 10.0~repack-12ubuntu1)` from the Ubuntu archive (`wine`, `wine64`, `wine32:i386`); 32-bit programs run in Wine's "experimental wow64 mode" |
 | winetricks | 20250102 (installed, not used so far) |
+| 7-Zip | `7z` from the Ubuntu package `7zip`, to unpack the installer |
 | SSE | installer `Win-SteuerSparErklaerung_32.22.17.exe` ("Steuerjahr 2026"), a 7-Zip self-extractor that unpacks `start.exe` (32-bit) and `Data\setup.exe` (64-bit, setup version 14.3.4.10) and an `.msi` |
 | Date | 2026-12-18 |
 
@@ -28,7 +29,26 @@ What SSE was seen to need under Wine, with the Wine version and the evidence. Pe
 - **Seen:** `apt install wine32:i386` fails: `libgphoto2-6t64:i386` and `:amd64` (2.5.33-1ubuntu2.2) ship different `/usr/lib/udev/rules.d/60-libgphoto2-6t64.rules` (only the compiler name in a comment differs), so dpkg refuses to overwrite.
 - **Workaround used on the test VM:** `sudo dpkg -i --force-overwrite /var/cache/apt/archives/libgphoto2-6t64_*_i386.deb`, then `sudo apt -f install`. This is a distribution packaging bug, not something SSE needs. Whether `wine32:i386` is needed at all with Wine's wow64 mode is still open.
 
+## O-003: Windows 11 instead of Windows 10
+
+- **Seen:** with Windows version `win10`, SSE 32.22.17's setup first shows "Informationen zu Ihrem Betriebssystem": Microsoft's regular support for Windows 10 has ended. On Linux this only confuses people.
+- **Evidence:** in a prefix set with `winecfg -v win11` (Wine 10.0 then reports "Microsoft Windows 11", build 22000), the setup goes straight to "Willkommen". The installed program starts the same way in both modes.
+- **Fix:** the script sets Windows 11. Wine 9 or newer is needed for that.
+
+## O-004: "Integerüberlauf" at the end of SSE's setup (Wine bug 57537)
+
+- **Seen:** after the activation code and "Express-Installation", SSE's `setup.exe` copies all files and then stops with "Die Installation … konnte nicht durchgeführt werden". Its own log (`C:\ProgramData\Steuertipps\SSE\32\Log\APPSetup.log`) says `Exception when installing main` / `Integerüberlauf` / `ERROR_INSTALL_FAILURE`.
+- **Evidence:** a filtered `WINEDEBUG=+msi` trace of the same install in trial mode shows Wine's MSI engine sending `INSTALLMESSAGE_PROGRESS` to the setup's UI handler. The total it announces (`1: 0 2: 1508962187`) is about 1.5 GB, but the increments it then sends (24000 per component plus the file sizes) add up to 2,146,532,534 by the last message before the error, just below 2^31. The next one overflows the setup's 32-bit sum. This matches the open Wine bug [57537](https://bugs.winehq.org/show_bug.cgi?id=57537), reported for earlier SSE versions and still present in Wine 11.4 according to its last comment. The only fix posted there is a patch to Wine's `msi.dll` that drops all progress messages.
+- **Not affected:** the MSI package itself (`Data\SteuerprogrammSetup\SteuerSparErklaerung_SJ-2026.msi` inside the installer) installs without errors with `wine msiexec /i … /qn` or `/qb` (verbose MSI log: `INSTALL` returns 1).
+- **Fix without patching Wine:** the script unpacks the installer with `7z` into a temporary folder, installs the MSI with Wine's `msiexec`, and starts `SteuertippsCenter.exe`. The program then shows its own "Programm freischalten" dialog, where the user types the code. Checked in trial mode: the program starts, shows "Version 32.22" and its start page. With the full code: see M3.
+- **Side effect:** SSE's setup sees the product as installed afterwards ("Das Produkt ist vollständig installiert!"), so running the setup again does not break anything.
+
+## Privacy note: the activation code during SSE's own setup
+
+When SSE's `setup.exe` is used (not by this script), it passes the activation code to its installer process on the command line (`-uc …`). The code is then visible in process lists (`ps`), and Wine traces with `+relay`, `+process` or similar channels can contain it. Never share process lists or traces taken during that setup. The script's path (activation inside the program) does not put the code on a command line.
+
 ## Open
 
-- The community recipe (`crypt32`, `mspatcha` through winetricks) was not needed up to the activation dialog. Whether the installed program, its updates (MSI patches) or ELSTER sending need them is checked after activation (M3).
+- The community recipe (`crypt32`, `mspatcha` through winetricks) was not needed to install and start the program. Whether activation, updates (MSI patches through `OnlineUpdate.exe`) or ELSTER sending need them is checked in M3.
+- The start page shows the documents folder as "DokumenteSteuerfälle" (no separator). Cosmetic so far; to check whether saving cases works.
 - Wine was started from a Wayland session without `DISPLAY` and used `winewayland.drv`. A normal desktop start (X11 driver through Xwayland) is still to be compared.
