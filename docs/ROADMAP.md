@@ -4,7 +4,7 @@
 |---|---|---|---|
 | M0 | Project setup: rules, docs, CI, repository settings | Alpha | in progress |
 | M1 | Learn the working setup: what the maintainer's Proton prefix and the community recipe change, by observation | Alpha | in progress |
-| M2 | First recipe: a script that builds a clean plain-Wine prefix for one tax year and runs the SSE installer up to the activation dialog | Alpha | in review |
+| M2 | First recipe: a script that builds a clean plain-Wine prefix for one tax year and runs the SSE installer up to the activation dialog | Alpha | done |
 | M3 | Verify on the test VM: install, activation by the maintainer, a full run through the app, ELSTER sending path checked | Alpha | open |
 | M4 | Docs for people and agents, per-year updates, first release | Beta | open |
 | M5 | Package the plain-Wine recipe as a Bottles installer and a Lutris script, tested on the test VM; the shell script stays the fallback | Beta | open |
@@ -22,7 +22,7 @@
 
 - M1.1 A small script the maintainer runs on his own machine that prints, without personal data, what his working Proton prefix sets: Windows version, DLL overrides, installed winetricks verbs, relevant registry keys. He checks the output before any agent sees it.
 
-- M1.2 Observe SSE in a clean plain-Wine prefix on the test VM: PE imports, `+loaddll` trace of installer and app; record findings in `docs/OBSERVATIONS.md`. Status: installer and first program start done (O-001 to O-004); activation and a full run follow in M3. PR: #3 and (this PR)
+- M1.2 Observe SSE in a clean plain-Wine prefix on the test VM: PE imports, `+loaddll` trace of installer and app; record findings in `docs/OBSERVATIONS.md`. Status: installer and first program start done (O-001 to O-007); activation and first saved case done. PR: #3, #4
 
 - M1.3 Compare with the community recipe (win10, crypt32, mspatcha) and write down the minimal set with evidence.
 
@@ -30,7 +30,7 @@
 
 - M2.1 `sse-install.sh`: new prefix per tax year (default location from Q-001 option A, marked as default until answered), Windows 10, stand-in for the `Microsoft.VC140.CRT` assembly (O-001), then the user's own installer. Tested on the test VM with SSE 32.22.17 (Steuerjahr 2026) and Wine 10.0 up to the activation dialog. Status: done. PR: #3
 
-- M2.2 Windows 11 instead of Windows 10 (O-003); install SSE's MSI with Wine's `msiexec` instead of SSE's `setup.exe`, which overflows on Wine's progress messages (O-004); activation in the program's own dialog. Status: in review. PR: (this PR)
+- M2.2 Windows 11 instead of Windows 10 (O-003); install SSE's MSI with Wine's `msiexec` instead of SSE's `setup.exe`, which overflows on Wine's progress messages (O-004); activation in the program's own dialog. Status: done. PR: #4
 
 ## M5: Bottles and Lutris (sketch)
 
