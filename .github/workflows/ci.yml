@@ -44,6 +44,27 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: sh tools/check-forbidden-files.sh
+  script-tests:
+    name: Script tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # Runs the install scripts against stand-ins for Wine and Bottles.
+      - run: sh tools/test-scripts.sh
+  docs:
+    name: Docs links and numbers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tools/check-docs.py
+  lutris:
+    name: Lutris script
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install PyYAML from Ubuntu if missing
+        run: python3 -c 'import yaml' 2>/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q python3-yaml; }
+      - run: python3 tools/check-lutris.py
   shellcheck:
     name: ShellCheck
     runs-on: ubuntu-latest

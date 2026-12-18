@@ -18,6 +18,8 @@
 
 - M0.3 Answers to Q-001 to Q-003 (Q-003 answered: D-011). Status: open. PR: -
 
+- M0.4 More CI tests: the install scripts run against stand-ins for Wine and Bottles (options, error messages, never touching an existing prefix, Documents link, no keyboard input), docs links and D/Q/O numbers, and the Lutris install script's recipe steps. Status: in review. PR: (this PR)
+
 ## M1: learn the working setup (sketch, planned in its Phase 0)
 
 - M1.1 A small script the maintainer runs on his own machine that prints, without personal data, what his working Proton prefix sets: Windows version, DLL overrides, installed winetricks verbs, relevant registry keys. He checks the output before any agent sees it.
