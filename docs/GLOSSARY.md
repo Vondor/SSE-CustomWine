@@ -1,0 +1,9 @@
+# Glossary
+
+| Users see | Internal term | Meaning |
+|---|---|---|
+| Steuerjahr / tax year | per-year prefix | SSE ships one program per tax year; each gets its own Wine prefix. |
+| Wine-Ordner / Wine folder | prefix (`WINEPREFIX`) | A folder that acts as a small Windows installation for one program. |
+| Aktivierungscode / activation code | licence key | The code from the SSE purchase. Only the user types it; never stored here. |
+| ELSTER | ERiC | The tax office's online sending. SSE brings its own sending component (ERiC), used as is. |
+| winetricks | winetricks verb | A helper that installs a named Windows component into a prefix from its official source. |

@@ -1,0 +1,36 @@
+# Architecture
+
+## Overview
+
+SSE-CustomWine is a set of shell scripts and small registry files. A script prepares a dedicated Wine prefix for one tax year, applies the recipe (Windows version, winetricks verbs, registry tweaks), and starts the user's own SSE installer. It stops at the activation dialog, where the user types the code. After that, SSE runs normally under Wine, including its own ELSTER sending.
+
+```
+user's SSE installer ──► install script ──► prefix for tax year N ──► SSE under Wine ──► ELSTER (SSE's own component)
+                            │
+                            ├─ wine / wine-staging (system)
+                            ├─ winetricks verbs (downloaded on the user's machine)
+                            └─ registry tweaks (this repository)
+```
+
+## Components
+
+| Component | Responsibility | Depends on |
+|---|---|---|
+| install script (planned, M2) | create the year's prefix, apply the recipe, run the installer | Wine, winetricks |
+| recipe (planned, M1–M2) | winetricks verbs and `.reg` files, each with the reason it is needed | observations |
+| `tools/check-forbidden-files.sh` | CI guard against committing installers, prefixes, DLLs, certificates, logs | git |
+| `tools/build-version.sh` | build number `MAJOR.YYMMDD.N` | git |
+
+## Data storage
+
+Everything the user owns lives in the user's prefix on their machine (location: Q-001). The repository never holds a prefix or any part of one. Scripts never delete or overwrite an existing prefix without confirmation and a backup.
+
+## Starting points (D-005)
+
+- The maintainer's working Proton prefix: a reference only, read through a settings list his own script prints (M1.1).
+- The community recipe: Windows version `win10`, winetricks `crypt32` and `mspatcha`. To be confirmed by observation, with the Wine version noted.
+
+## Boundaries
+
+- No decompiling or patching of SSE (D-006); no native ERiC (D-010); no handling of the activation code (D-009).
+- Network use is only what Wine and winetricks need, named in the README.

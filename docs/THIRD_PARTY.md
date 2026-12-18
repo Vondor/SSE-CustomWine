@@ -1,0 +1,26 @@
+# Third-party code and dependencies
+
+Every direct dependency, with its licence, why it is needed, and who approved it (a human gate).
+
+## Licence allowlist
+
+Compatible with GPL-3.0-or-later: GPL-2.0-or-later, GPL-3.0-or-later, LGPL-2.1-or-later, LGPL-3.0-or-later, MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, CC0-1.0.
+
+## Runtime tools (installed by the user, not shipped)
+
+| Name | Licence | Why |
+|---|---|---|
+| Wine / wine-staging | LGPL-2.1-or-later | runs SSE |
+| winetricks | LGPL-2.1-or-later | installs Windows components from their official source |
+
+SteuerSparErklärung and the Windows components winetricks fetches keep their own licences; this project ships none of them.
+
+## Direct dependencies
+
+| Name | Version | Licence | Why | Approved (Q-n / D-n) |
+|---|---|---|---|---|
+
+## Code adapted from other projects
+
+| File | Origin | Licence | Copyright | Approved |
+|---|---|---|---|---|
