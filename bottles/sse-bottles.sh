@@ -15,8 +15,8 @@
 #   --installer FILE    the SSE installer you downloaded (.exe)
 #   --bottle NAME       name of the new bottle (default: SSE-YEAR)
 #   --runner NAME       Bottles runner to use (default: the newest kron4ek-wine-X.Y-amd64)
-#   --no-help-sandbox   turn off the sandbox of SSE's built-in browser, if the
-#                       help texts stay empty in Bottles (O-009); see docs/BOTTLES.md
+#   --keep-help-sandbox keep the sandbox of SSE's built-in browser on; by
+#                       default it is turned off so the help texts show (D-014)
 #
 # What it changes outside the new bottle: it allows Bottles to read and write
 # your documents folder (a Flatpak permission, "flatpak override --user
@@ -34,7 +34,7 @@ year=""
 installer=""
 bottle=""
 runner=""
-help_sandbox=1
+help_sandbox=0
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -42,7 +42,8 @@ while [ $# -gt 0 ]; do
         --installer) [ $# -ge 2 ] || die "--installer needs the path of the SSE .exe"; installer=$2; shift 2 ;;
         --bottle) [ $# -ge 2 ] || die "--bottle needs a name"; bottle=$2; shift 2 ;;
         --runner) [ $# -ge 2 ] || die "--runner needs a name from 'bottles-cli list components'"; runner=$2; shift 2 ;;
-        --no-help-sandbox) help_sandbox=0; shift ;;
+        --keep-help-sandbox) help_sandbox=1; shift ;;
+        --no-help-sandbox) help_sandbox=0; shift ;;  # the default; kept for older instructions
         -h|--help) sed -n '5,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "unknown option '$1'. See: $0 --help" ;;
     esac
@@ -120,12 +121,13 @@ until win11_set; do
 done
 # SSE shows its help texts in Qt WebEngine (Chromium). On the test VM they
 # stayed empty in Bottles until Chromium's sandbox was turned off (O-009).
-# This lowers a protection of that built-in browser, so it is only done when
-# asked for (Q-004).
+# So the sandbox is off by default, so the help texts always show; it lowers
+# a protection of that built-in browser, which docs/BOTTLES.md explains, and
+# --keep-help-sandbox keeps it on (D-014).
 if [ "$help_sandbox" -eq 0 ]; then
     bcli edit -b "$bottle" --env-var QTWEBENGINE_DISABLE_SANDBOX=1 >/dev/null 2>&1 \
         || die "could not set QTWEBENGINE_DISABLE_SANDBOX for $bottle."
-    say "         (sandbox of SSE's built-in browser turned off, --no-help-sandbox)"
+    say "         (sandbox of SSE's built-in browser turned off so its help texts show; --keep-help-sandbox keeps it on, see docs/BOTTLES.md)"
 fi
 vc_version=14.40.33810.0
 manifests="$bottle_dir/drive_c/windows/winsxs/manifests"
@@ -193,7 +195,7 @@ say "Type it there yourself. Dieses Skript fragt nie nach deinem Freischaltcode 
 say "Your tax cases are saved in $real_docs/Steuerfälle."
 say "If SSE closes the first time after 'Testversion starten' or the code, start it again from Bottles (O-009)."
 if [ "$help_sandbox" -eq 1 ]; then
-    say "If SSE's help texts (welcome text, Anleitung, Einführung) stay empty, see 'Empty help texts' in docs/BOTTLES.md."
+    say "You kept the sandbox of SSE's built-in browser on. If its help texts stay empty, see 'Help texts and the sandbox' in docs/BOTTLES.md."
 fi
 say ""
 say "Later, start it from Bottles (bottle $bottle, program '$name') or with:"
