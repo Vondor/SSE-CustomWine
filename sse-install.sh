@@ -76,6 +76,30 @@ mkdir -p "$(dirname "$prefix")"
 say "Step 1/3: creating the Wine prefix (this can take a minute) ..."
 wineboot -i >/dev/null 2>&1 || die "wineboot failed. Run 'WINEPREFIX=$prefix wineboot -i' to see Wine's messages."
 
+# Tax cases belong in the user's real documents folder, not inside the prefix
+# (D-012): then they survive a new prefix, are in the user's normal backups,
+# and next year's prefix can import them. SSE saves to "Documents\Steuerfälle".
+# Wine normally links the prefix's Documents folder to the real one (O-005);
+# check that, and make the link if Wine made a plain folder instead. The
+# prefix was created just now, so nothing of the user's is in that folder.
+real_docs=$(xdg-user-dir DOCUMENTS 2>/dev/null || true)
+if [ -z "$real_docs" ] || [ "$real_docs" = "$HOME" ]; then
+    real_docs="$HOME/Documents"
+fi
+wine_docs="$prefix/drive_c/users/${USER:-$(id -un)}/Documents"
+if [ -L "$wine_docs" ] && [ "$(readlink -f "$wine_docs")" = "$(readlink -f "$real_docs")" ]; then
+    say "Tax cases will be saved in $real_docs/Steuerfälle (outside the prefix)."
+elif [ -d "$wine_docs" ] && [ ! -L "$wine_docs" ] && [ -z "$(ls -A "$wine_docs")" ]; then
+    mkdir -p "$real_docs"
+    if ! { rmdir "$wine_docs" && ln -s "$real_docs" "$wine_docs"; }; then
+        die "could not link $wine_docs to $real_docs."
+    fi
+    say "Linked the prefix's Documents folder to $real_docs; tax cases will be saved in $real_docs/Steuerfälle."
+else
+    say "WARNING: the prefix's Documents folder ($wine_docs) is not a link to $real_docs."
+    say "         SSE would save tax cases inside the prefix. Choose a folder under $real_docs when you save."
+fi
+
 # Step 2: Windows version Windows 11. SSE asks for "Windows 10 64-Bit or
 # newer". With Windows 10 its setup shows a page that Microsoft's support for
 # Windows 10 has ended, which only confuses people on Linux; with Windows 11
@@ -136,7 +160,10 @@ say "Installing SSE (Wine shows a progress window; this takes a few minutes) ...
 wine msiexec /i "$(winepath -w "$msi")" /qb \
     || die "the SSE package did not install. Run the script again with WINEDEBUG=err+msi to see Wine's messages."
 
-app=$(find "$prefix/drive_c/Program Files/Steuertipps" -iname 'SteuertippsCenter.exe' 2>/dev/null | head -n 1)
+# SSE 2026's package installs into "Program Files", SSE 2025's into
+# "Program Files (x86)" (O-006), so look in both.
+app=$(find "$prefix/drive_c/Program Files/Steuertipps" "$prefix/drive_c/Program Files (x86)/Steuertipps" \
+    -iname 'SteuertippsCenter.exe' 2>/dev/null | head -n 1)
 [ -n "$app" ] || die "SSE was installed, but SteuertippsCenter.exe was not found in $prefix."
 
 say ""

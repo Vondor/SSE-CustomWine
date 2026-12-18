@@ -47,7 +47,18 @@ What SSE was seen to need under Wine, with the Wine version and the evidence. Pe
 
 - After the maintainer typed the code in "Programm freischalten", the start page shows "Version 32.22" without the "Demo" label. Started from the desktop icon (Wine on Xwayland), the program opens. "Neu anlegen… → Steuererklärung 2026" opens the tax module with the ELSTER entries, and saving a case works.
 - **Where cases are stored:** Wine links the prefix's `Documents` folder to the user's real `~/Documents`, so cases land in `~/Documents/Steuerfälle` (for example `Testfall.ESt2026`), outside the prefix. That is good for backups and for importing last year's case from another year's prefix (M6). It also means that deleting a prefix does **not** delete tax cases, and that the user's data is not inside the per-year prefix.
+- **Script check (D-012):** after creating the prefix, `sse-install.sh` checks that `Documents` is a link to the real documents folder (`xdg-user-dir DOCUMENTS`, else `~/Documents`). Tested on the test VM with Wine 10.0: in a normal session Wine had made the link and the script says so; with a home folder that had no `Documents`, Wine made a plain folder inside the prefix, and the script replaced it with a link to a newly created `~/Documents`.
 - **Clipboard:** Wine programs started from the desktop session use Wine's X11 driver, and paste from the clipboard works. Started without `DISPLAY` (for example over a remote shell), Wine 10.0 falls back to its Wayland driver, and pasting from other programs did not reach the Wine windows there.
+
+## O-006: SSE 2025 installs into "Program Files (x86)"
+
+- SSE 31.33.49 (Steuerjahr 2025), installed by the script in the same way (MSI through `msiexec`, Windows 11, Wine 10.0), lands in `C:\Program Files (x86)\Steuertipps\…`, while SSE 2026 lands in `C:\Program Files\Steuertipps\…`. The script looks for `SteuertippsCenter.exe` in both. The 2025 program starts in trial mode ("Testversion", Version 31.33) and opens its tax module.
+
+## O-007: importing a 2025 case into SSE 2026 (M6)
+
+- Test on the test VM, Wine 10.0, two prefixes `sse-2025` (trial) and `sse-2026` (activated). In SSE 2025 a synthetic case was saved as `Vorjahr.ESt2025` with one changed value (Familienstand "verheiratet").
+- In SSE 2026, "Datenübernahme → Daten übernehmen → Komplette Daten übernehmen" opened its file dialog directly in `Documents\Steuerfälle` and listed the 2025 file, although it was saved from another prefix. Both prefixes link `Documents` to the same real `~/Documents` (O-005), so nothing had to be pointed at.
+- SSE 2026 reported "Die Daten wurden erfolgreich übernommen", saved the result as `Vorjahr.ESt2026` in the same real folder, and showed Familienstand "verheiratet". A case made with the 2025 trial version was accepted; an activated 2025 was not needed for this test.
 
 ## Privacy note: the activation code during SSE's own setup
 

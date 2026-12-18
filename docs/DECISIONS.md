@@ -18,7 +18,7 @@ One row per decision. Numbers are handed out by the coordinator and never reused
 | D-009 | Decided | Agents and scripts never ask for, paste, store or script the activation code; they stop at the activation dialog and the maintainer types it; decided by Vondor. | project brief |
 | D-010 | Decided | ELSTER sending runs through the Windows app under Wine; no native ERiC swap; decided by Vondor. | project brief |
 | D-011 | Decided | Agents merge their own pull requests that touch no human gate once CI is green, under the Agent-Teams self-merge rules (answers Q-003); gated pull requests wait for the maintainer; decided by Vondor. | Q-003, AGENTS.md §3.2 |
-| D-012 | Reserved | spare number | |
+| D-012 | Decided | Tax cases are saved in the user's real documents folder (`~/Documents` or the XDG documents folder), never only inside a Wine prefix. Every way this project offers to install SSE (the script, Bottles, Lutris) keeps the prefix's `Documents` folder linked to it and is tested for that on the test VM; decided by Vondor. | O-005, O-007, M5 |
 | D-013 | Reserved | spare number | |
 
 # Open questions
