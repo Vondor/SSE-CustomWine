@@ -13,7 +13,7 @@ sudo apt install wine wine64 7zip
 ./sse-install.sh --year 2026 --installer ~/Downloads/Win-SteuerSparErklaerung_32.22.17.exe
 ```
 
-Das Skript legt einen neuen Wine-Ordner unter `~/.local/share/sse-customwine/sse-2026` an (einen bestehenden fasst es nie an), entpackt den Installer, installiert SSE und startet es. Den Freischaltcode tippst du selbst im Fenster „Programm freischalten“ ein. Warum jeder Schritt nötig ist, steht in [`docs/OBSERVATIONS.md`](docs/OBSERVATIONS.md). Du kannst auch deinem KI-Assistenten den Link zu diesem Repository geben; die Anleitung für ihn steht in [`docs/INSTALL_FOR_AGENTS.md`](docs/INSTALL_FOR_AGENTS.md).
+Das Skript legt einen neuen Wine-Ordner unter `~/.local/share/sse-customwine/sse-2026` an (einen bestehenden fasst es nie an), entpackt den Installer, installiert SSE und startet es. Den Freischaltcode tippst du selbst im Fenster „Programm freischalten“ ein. Warum jeder Schritt nötig ist, steht in [`docs/OBSERVATIONS.md`](docs/OBSERVATIONS.md). Du kannst auch deinem KI-Assistenten den Link zu diesem Repository geben; die Anleitung für ihn steht in [`docs/INSTALL_FOR_AGENTS.md`](docs/INSTALL_FOR_AGENTS.md). Mit Lutris: siehe [`docs/LUTRIS.md`](docs/LUTRIS.md).
 
 - Dieses Projekt enthält **keine** Teile der SteuerSparErklärung und keine Microsoft-Dateien. Du brauchst deine eigene, rechtmäßig erworbene SSE und deinen eigenen Aktivierungscode, den du selbst eintippst.
 - Die ELSTER-Übermittlung läuft über die Windows-App unter Wine, so wie unter Windows.
@@ -34,7 +34,7 @@ sudo apt install wine wine64 7zip
 ./sse-install.sh --year 2026 --installer ~/Downloads/Win-SteuerSparErklaerung_32.22.17.exe
 ```
 
-The script creates a new Wine prefix in `~/.local/share/sse-customwine/sse-2026` (it never touches an existing one), unpacks the installer, installs SSE and starts it. You type the activation code yourself in the "Programm freischalten" window. Why each step is needed is in [`docs/OBSERVATIONS.md`](docs/OBSERVATIONS.md). The script downloads nothing. You can also give your AI assistant the link to this repository; its guide is [`docs/INSTALL_FOR_AGENTS.md`](docs/INSTALL_FOR_AGENTS.md).
+The script creates a new Wine prefix in `~/.local/share/sse-customwine/sse-2026` (it never touches an existing one), unpacks the installer, installs SSE and starts it. You type the activation code yourself in the "Programm freischalten" window. Why each step is needed is in [`docs/OBSERVATIONS.md`](docs/OBSERVATIONS.md). The script downloads nothing. You can also give your AI assistant the link to this repository; its guide is [`docs/INSTALL_FOR_AGENTS.md`](docs/INSTALL_FOR_AGENTS.md). With Lutris: see [`docs/LUTRIS.md`](docs/LUTRIS.md).
 
 - This project contains **no** part of SSE and no Microsoft files. You need your own legally obtained copy of SSE and your own activation code, which you type yourself.
 - ELSTER submission runs through the Windows app under Wine, as on Windows.

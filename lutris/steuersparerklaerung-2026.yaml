@@ -1,0 +1,101 @@
+# SPDX-FileCopyrightText: 2026 SSE-CustomWine contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Lutris install script for SteuerSparErklärung, Steuerjahr 2026 (SSE 32.22).
+# The same steps as sse-install.sh, written as a Lutris installer.
+#
+# Use it locally:   lutris -i lutris/steuersparerklaerung-2026.yaml
+# On lutris.net only the part under "script:" is pasted into the installer form.
+#
+# It downloads nothing: Lutris asks for the SSE installer you downloaded
+# yourself. It never asks for the activation code: after the install, start
+# the program and type the code in its "Programm freischalten" dialog.
+#
+# Why each step is needed: docs/OBSERVATIONS.md (O-001 to O-007), and
+# docs/DECISIONS.md D-012 for where tax cases are saved.
+
+name: "SteuerSparErklärung 2026"
+game_slug: steuersparerklarung
+version: "Steuerjahr 2026 (system Wine)"
+slug: steuersparerklarung-2026-system-wine
+runner: wine
+
+script:
+  game:
+    exe: drive_c/Program Files/Steuertipps/SteuerSparErklaerung/Steuerjahr 2026/SteuertippsCenter.exe
+    prefix: $GAMEDIR
+    arch: win64
+    # Keep the prefix's Documents folder linked to the real ~/Documents, so
+    # tax cases are saved outside the prefix (D-012). Lutris turns this off
+    # by default and then replaces the link with a folder inside the prefix
+    # each time the program starts. It is a game option, not a wine option.
+    desktop_integration: true
+
+  files:
+    - setup: "N/A:Wähle den heruntergeladenen SSE-Installer für das Steuerjahr 2026 (Win-SteuerSparErklaerung_32….exe) / Select the SSE installer for tax year 2026"
+
+  wine:
+    # No "version:" here on purpose. This project uses plain Wine from the
+    # distribution (D-005), not a Lutris or Proton build, but Lutris 0.5.22
+    # and 0.5.23 fail on "version: system" in an install script ("Failed to
+    # retrieve wine (system-x86_64) information"; fixed in Lutris after
+    # 0.5.23). Before installing, set Lutris's Wine version to "System" (see
+    # docs/LUTRIS.md); the script then uses it.
+    # SSE is an ordinary desktop program and needs none of Lutris's game
+    # graphics layers (DXVK and friends), which Lutris turns on by default.
+    dxvk: false
+    vkd3d: false
+    d3d_extras: false
+    dxvk_nvapi: false
+
+  installer:
+    - task:
+        name: create_prefix
+        prefix: $GAMEDIR
+        arch: win64
+
+    # Windows 11: with Windows 10, SSE's setup shows an end-of-support page
+    # (O-003). This is what "winecfg -v win11" writes.
+    - task:
+        name: set_regedit
+        prefix: $GAMEDIR
+        path: HKEY_CURRENT_USER\Software\Wine
+        key: Version
+        value: win11
+
+    # Empty stand-in for the Microsoft.VC140.CRT assembly that SSE's own
+    # setup.exe asks for. Without it Wine drops setup.exe's manifest and the
+    # setup stops with "nicht kompatibel mit Windows 8" (O-001). It contains
+    # nothing from Microsoft. Not needed for the MSI install below, but it
+    # keeps setup.exe working for later updates.
+    - write_file:
+        file: $GAMEDIR/drive_c/windows/winsxs/manifests/amd64_microsoft.vc140.crt_1fc8b3b9a1e18e3b_14.40.33810.0_en-us_deadbeef.manifest
+        content: |
+          <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+            <assemblyIdentity type="win32" name="Microsoft.VC140.CRT" version="14.40.33810.0" processorArchitecture="amd64" publicKeyToken="1fc8b3b9a1e18e3b" language="en-US"/>
+          </assembly>
+    - write_file:
+        file: $GAMEDIR/drive_c/windows/winsxs/manifests/x86_microsoft.vc140.crt_1fc8b3b9a1e18e3b_14.40.33810.0_en-us_deadbeef.manifest
+        content: |
+          <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+            <assemblyIdentity type="win32" name="Microsoft.VC140.CRT" version="14.40.33810.0" processorArchitecture="x86" publicKeyToken="1fc8b3b9a1e18e3b" language="en-US"/>
+          </assembly>
+
+    # SSE's setup.exe aborts under Wine with "Integerüberlauf" (Wine bug
+    # 57537, O-004). The MSI package inside the installer installs cleanly
+    # with Wine's msiexec, so unpack the installer and install that.
+    - extract:
+        file: setup
+        dst: $CACHE/sse
+        format: 7z
+    - task:
+        name: wineexec
+        prefix: $GAMEDIR
+        # Call msiexec itself: given the .msi as executable, Lutris runs
+        # "msiexec /i FILE" and drops any further arguments. Without /qb the
+        # package shows its own UI, which refuses a direct MSI install.
+        executable: msiexec
+        args: /i "$CACHE/sse/Data/SteuerprogrammSetup/SteuerSparErklaerung_SJ-2026.msi" /qb
+        description: "SteuerSparErklärung wird installiert … / Installing SteuerSparErklärung …"
