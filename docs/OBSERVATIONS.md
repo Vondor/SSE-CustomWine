@@ -43,6 +43,12 @@ What SSE was seen to need under Wine, with the Wine version and the evidence. Pe
 - **Fix without patching Wine:** the script unpacks the installer with `7z` into a temporary folder, installs the MSI with Wine's `msiexec`, and starts `SteuertippsCenter.exe`. The program then shows its own "Programm freischalten" dialog, where the user types the code. Checked in trial mode: the program starts, shows "Version 32.22" and its start page. With the full code: see M3.
 - **Side effect:** SSE's setup sees the product as installed afterwards ("Das Produkt ist vollständig installiert!"), so running the setup again does not break anything.
 
+## O-005: first run after activation
+
+- After the maintainer typed the code in "Programm freischalten", the start page shows "Version 32.22" without the "Demo" label. Started from the desktop icon (Wine on Xwayland), the program opens. "Neu anlegen… → Steuererklärung 2026" opens the tax module with the ELSTER entries, and saving a case works.
+- **Where cases are stored:** Wine links the prefix's `Documents` folder to the user's real `~/Documents`, so cases land in `~/Documents/Steuerfälle` (for example `Testfall.ESt2026`), outside the prefix. That is good for backups and for importing last year's case from another year's prefix (M6). It also means that deleting a prefix does **not** delete tax cases, and that the user's data is not inside the per-year prefix.
+- **Clipboard:** Wine programs started from the desktop session use Wine's X11 driver, and paste from the clipboard works. Started without `DISPLAY` (for example over a remote shell), Wine 10.0 falls back to its Wayland driver, and pasting from other programs did not reach the Wine windows there.
+
 ## Privacy note: the activation code during SSE's own setup
 
 When SSE's `setup.exe` is used (not by this script), it passes the activation code to its installer process on the command line (`-uc …`). The code is then visible in process lists (`ps`), and Wine traces with `+relay`, `+process` or similar channels can contain it. Never share process lists or traces taken during that setup. The script's path (activation inside the program) does not put the code on a command line.
@@ -50,5 +56,4 @@ When SSE's `setup.exe` is used (not by this script), it passes the activation co
 ## Open
 
 - The community recipe (`crypt32`, `mspatcha` through winetricks) was not needed to install and start the program. Whether activation, updates (MSI patches through `OnlineUpdate.exe`) or ELSTER sending need them is checked in M3.
-- The start page shows the documents folder as "DokumenteSteuerfälle" (no separator). Cosmetic so far; to check whether saving cases works.
-- Wine was started from a Wayland session without `DISPLAY` and used `winewayland.drv`. A normal desktop start (X11 driver through Xwayland) is still to be compared.
+- The start page showed the documents folder as "DokumenteSteuerfälle" (no separator) in trial mode. Saving works (O-005), so it looks cosmetic.
