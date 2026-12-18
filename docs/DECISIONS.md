@@ -7,8 +7,8 @@ One row per decision. Numbers are handed out by the coordinator and never reused
 | ID | Status | Decision | Source |
 |---|---|---|---|
 | D-000 | Decided | The project is called **SSE-CustomWine**; decided by Vondor. | repository name |
-| D-001 | Proposed | Code licence **GPL-3.0-or-later**, the maintainer's usual choice; documentation CC-BY-SA-4.0, small configuration files CC0-1.0 (`REUSE.toml`). Proposed by Claude (Opus 5.5); becomes decided when the maintainer merges the setup pull request. | human gate |
-| D-002 | Decided | Every commit is signed off under the DCO by whoever submits it. An agent signs off only when the maintainer asks it directly for that pull request, and then in the maintainer's own git identity; decided by Vondor (team standard). | AGENTS.md §7.10 |
+| D-001 | Decided | Code licence **GPL-3.0-or-later**; documentation CC-BY-SA-4.0, small configuration files CC0-1.0 (`REUSE.toml`). Proposed by Claude (Opus 5.5); decided by Vondor by merging the setup pull request (#1). | human gate |
+| D-002 | Decided | Every commit is signed off under the DCO. Agents of the maintainer's team sign off every commit in his own git identity as committer, as a standing permission for all his projects (2026-12-18, as in KassenSturz); never in their own or anyone else's name; decided by Vondor. | AGENTS.md §7.10 |
 | D-003 | Decided | Merging pull requests that touch no human gate may be delegated to the maintainer's own agent team through its rules in Agent-Teams; for this repository not yet granted (Q-003); decided by Vondor (team standard). | AGENTS.md §3.2 |
 | D-004 | Decided | Build numbers are `MAJOR.YYMMDD.N`, computed from git by `tools/build-version.sh`; decided by Vondor (team standard). | AGENTS.md §7.11 |
 | D-005 | Decided | Plain Wine or wine-staging with one dedicated prefix per tax year, not Proton. The maintainer's working Proton prefix and the known community recipe (win10, crypt32, mspatcha) are the starting point; decided by Vondor. | project brief |
@@ -17,7 +17,7 @@ One row per decision. Numbers are handed out by the coordinator and never reused
 | D-008 | Decided | The repository holds only scripts, winetricks steps, registry tweaks, README, docs and `AGENTS.md`; never the installer, installed files, a prefix, Microsoft DLLs, tax data or logs with personal data. CI checks file types; decided by Vondor, check added by Claude (Opus 5.5). | project brief |
 | D-009 | Decided | Agents and scripts never ask for, paste, store or script the activation code; they stop at the activation dialog and the maintainer types it; decided by Vondor. | project brief |
 | D-010 | Decided | ELSTER sending runs through the Windows app under Wine; no native ERiC swap; decided by Vondor. | project brief |
-| D-011 | Reserved | spare number | |
+| D-011 | Decided | Agents merge their own pull requests that touch no human gate once CI is green, under the Agent-Teams self-merge rules (answers Q-003); gated pull requests wait for the maintainer; decided by Vondor. | Q-003, AGENTS.md §3.2 |
 | D-012 | Reserved | spare number | |
 | D-013 | Reserved | spare number | |
 
@@ -27,5 +27,5 @@ One row per decision. Numbers are handed out by the coordinator and never reused
 |---|---|---|---|---|
 | Q-001 | Claude (Opus 5.5) | Where do the per-year prefixes live, and how are they named? | A: `~/.local/share/sse-customwine/sse-<year>` (R, XDG data dir, one folder for all years); B: `~/.wine-sse-<year>`; C: user chooses each time | |
 | Q-002 | Claude (Opus 5.5) | Which Wine is the baseline: distribution Wine, WineHQ stable, or wine-staging? | A: WineHQ stable, staging only where a needed fix is missing (R); B: wine-staging always; C: distribution package | |
-| Q-003 | Claude (Opus 5.5) | May the agent team self-merge pull requests here that touch no human gate (Agent-Teams `ci-failures-and-self-merge.md`)? | A: yes, once required checks are set (R); B: no, the maintainer merges everything | |
+| Q-003 | Claude (Opus 5.5) | May the agent team self-merge pull requests here that touch no human gate (Agent-Teams `ci-failures-and-self-merge.md`)? | A: yes, once required checks are set (R); B: no, the maintainer merges everything | A (Vondor, D-011) |
 | Q-004 | Reserved | spare number | | |

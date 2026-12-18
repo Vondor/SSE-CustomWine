@@ -10,11 +10,11 @@
 
 ## M0: project setup
 
-- M0.1 Rules and docs from the template (`AGENTS.md`, `docs/`, CI with the forbidden-files check). Status: in review. PR: #1
+- M0.1 Rules and docs from the template (`AGENTS.md`, `docs/`, CI with the forbidden-files check). Status: done. PR: #1
 
-- M0.2 Repository settings, labels and the `Protect main` ruleset applied (maintainer). Status: open. PR: -
+- M0.2 Repository settings, labels and the `Protect main` ruleset applied (ruleset 29920407). Status: done. PR: -
 
-- M0.3 Answers to Q-001 to Q-003. Status: open. PR: -
+- M0.3 Answers to Q-001 to Q-003 (Q-003 answered: D-011). Status: open. PR: -
 
 ## M1: learn the working setup (sketch, planned in its Phase 0)
 
