@@ -99,10 +99,10 @@ expect_fail "$s refuses a folder that is not a Wine prefix" "not a Wine prefix"
 check "$s leaves that folder untouched" test "$(ls -A "$work/notwine")" = keep.txt
 
 # A full run of the prefix steps against the stubs.
-p="$work/home/.local/share/sse-customwine/SteuerSparErklaerung"
+p="$work/home/.local/share/sse-customwine/SteuerSparErklaerung-2026"
 run $s --year 2026 --no-run
 expect_ok "$s --no-run prepares a prefix" "The prefix is ready."
-check "$s uses the default prefix folder (D-016)" test -d "$p"
+check "$s uses the default prefix folder with the year (D-017)" test -d "$p"
 check "$s turns off mscoree and mshtml while creating the prefix (O-010)" \
     grep -q 'WINEDLLOVERRIDES=mscoree=;mshtml=' "$p/stub.log"
 check "$s sets Windows 11 (O-003)" grep -q 'winecfg -v win11' "$p/stub.log"
@@ -125,22 +125,30 @@ if printf '%s' "$out" | grep -q "tested with Wine 11"; then bad "$s: no Wine not
 WINE_STUB_VERSION="wine-10.0 (Ubuntu 10.0~repack)" run $s --year 2026 --no-run --prefix "$work/w10"
 expect_ok "$s: a note (not an error) with Wine 10" "tested with Wine 11"
 
-# One prefix for every tax year (D-016): adding a year to an existing prefix.
+# An existing prefix, given with --prefix (D-017 keeps this for experts):
+# adding a year beside another one.
 mkdir -p "$p/drive_c/Program Files (x86)/Steuertipps/SteuerSparErklaerung/Steuerjahr 2025"
 # The stub wineboot writes no registry; give the prefix one, as Wine would.
 [ -f "$p/system.reg" ] || echo "REGEDIT4" >"$p/system.reg"
 cp "$p/system.reg" "$work/system.reg.before"
 before=$(ls -A "$p")
-run $s --year 2025 --no-run --yes
+run $s --year 2025 --no-run --yes --prefix "$p"
 expect_fail "$s refuses a tax year that is already installed" "already installed"
-run $s --year 2027 --no-run
+run $s --year 2027 --no-run --prefix "$p"
 expect_fail "$s asks before adding a year, and stops without a terminal" "not asking without a terminal"
 check "$s changed nothing when it stopped" test "$(ls -A "$p")" = "$before"
-run $s --year 2027 --no-run --yes
+run $s --year 2027 --no-run --yes --prefix "$p"
 expect_ok "$s adds a year to the existing prefix with --yes" "using the existing Wine prefix"
 backup_matches() { for b in "$p"/sse-customwine-backup-*/system.reg; do cmp -s "$b" "$work/system.reg.before" && return 0; done; return 1; }
 check "$s keeps a copy of the registry files" backup_matches
 check "$s keeps the other year" test -d "$p/drive_c/Program Files (x86)/Steuertipps/SteuerSparErklaerung/Steuerjahr 2025"
+
+# One prefix per tax year (D-017): another year gets its own default prefix.
+before=$(ls -A "$p")
+run $s --year 2025 --no-run
+expect_ok "$s --no-run prepares a prefix for another year" "The prefix is ready."
+check "$s gives another year its own prefix (D-017)" test -d "$work/home/.local/share/sse-customwine/SteuerSparErklaerung-2025"
+check "$s leaves the other year's prefix alone" test "$(ls -A "$p")" = "$before"
 
 # --- bottles/sse-bottles.sh ---------------------------------------------
 s=bottles/sse-bottles.sh

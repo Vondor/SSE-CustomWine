@@ -27,14 +27,14 @@ bottles/sse-bottles.sh --year 2026 --installer ~/Downloads/Win-SteuerSparErklaer
 The script:
 
 1. allows Bottles to use your documents folder (see below),
-2. creates the bottle `SteuerSparErklärung` (one bottle for every tax year, D-016) with the "Application" environment and the Kron4ek runner (plain upstream Wine; D-005); `--runner NAME` picks another one,
+2. creates the bottle `SteuerSparErklärung-2026` (one bottle per tax year, named with the year from `--year`, D-017) with the "Application" environment and the Kron4ek runner (plain upstream Wine; D-005); `--runner NAME` picks another one,
 3. sets Windows 11 and adds the VC140.CRT stand-in (O-001, O-003),
 4. links the bottle's `Documents` folder to your real documents folder,
 5. unpacks the installer and installs SSE's MSI package (O-004), adds "SteuerSparErklärung 2026" to the bottle's programs and starts it.
 
 It downloads nothing from the vendor and never asks for your activation code: SSE shows "Programm freischalten", where you type it yourself or start the trial version. 
 
-**Next tax year:** use SSE's own update function, or run the script again with the new installer and `--year`. If the bottle `SteuerSparErklärung` exists, the script adds the new year to it: it says so, asks first (`--yes` skips the question), keeps a copy of the bottle's registry files in the bottle and deletes nothing; the old year keeps working. Tested on the test VM with 2025 then 2026 (O-012).
+**Next tax year:** run the script again with the new installer and the new `--year`. It creates a new bottle for that year (for example `SteuerSparErklärung-2027`); last year's bottle stays as it is. To remove an old year, delete its bottle in Bottles (D-017, O-014). To add a year to an existing bottle anyway, give it with `--bottle NAME`: the script says what it changes, asks first (`--yes` skips the question), keeps a copy of the bottle's registry files and deletes nothing (O-012, O-013).
 
 ## Where your tax cases go
 

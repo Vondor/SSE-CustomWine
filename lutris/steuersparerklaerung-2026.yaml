@@ -12,7 +12,9 @@
 # the program and type the code in its "Programm freischalten" dialog.
 #
 # Why each step is needed: docs/OBSERVATIONS.md (O-001 to O-007), and
-# docs/DECISIONS.md D-012 for where tax cases are saved.
+# docs/DECISIONS.md D-012 for where tax cases are saved. Choose an install
+# folder with the year, e.g. ~/Games/steuersparerklarung-2026: one prefix
+# per year (D-017).
 
 name: "SteuerSparErklärung 2026"
 game_slug: steuersparerklarung

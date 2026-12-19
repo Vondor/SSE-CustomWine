@@ -28,7 +28,7 @@ user's SSE installer ──► install script ──► prefix for tax year N �
 
 ## Data storage
 
-Everything the user owns lives on their machine: tax cases in the real documents folder (D-012), the program in one Wine prefix for all tax years, `~/.local/share/sse-customwine/SteuerSparErklaerung` (D-016; Bottles: bottle `SteuerSparErklärung`, Lutris: `~/Games/steuersparerklarung`). The repository never holds a prefix or any part of one. A script adds a new tax year to an existing prefix only after asking, keeps a copy of its registry files (`sse-customwine-backup-<time>` inside the prefix) and never deletes anything.
+Everything the user owns lives on their machine: tax cases in the real documents folder (D-012), the program in one Wine prefix per tax year, `~/.local/share/sse-customwine/SteuerSparErklaerung-YEAR` (D-017; Bottles: bottle `SteuerSparErklärung-YEAR`, Lutris: a folder with the year such as `~/Games/steuersparerklarung-2026`). An old year is removed by deleting its prefix (O-014). The repository never holds a prefix or any part of one. A script installs into an existing prefix only after asking, keeps a copy of its registry files (`sse-customwine-backup-<time>` inside the prefix) and never deletes anything.
 
 ## Starting points (D-005)
 

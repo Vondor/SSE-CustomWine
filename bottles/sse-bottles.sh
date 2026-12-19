@@ -4,8 +4,8 @@
 #
 # Installs your own copy of SteuerSparErklärung (SSE) into a bottle of
 # Bottles (the Flatpak from Flathub), with the same recipe as sse-install.sh.
-# One bottle holds SSE for every tax year (D-016): next year, run the script
-# again with the new installer, or use SSE's own update function.
+# Each tax year gets its own bottle (D-017): next year, run the script again
+# with the new installer and the new --year; last year's bottle stays as it is.
 # You type your activation code yourself in the program's own "Programm
 # freischalten" dialog; this script never asks for it, reads it or stores it
 # (AGENTS.md §3.1 rule 13).
@@ -15,13 +15,14 @@
 # Options:
 #   --year YEAR         tax year ("Steuerjahr") of the installer, e.g. 2026
 #   --installer FILE    the SSE installer you downloaded (.exe)
-#   --bottle NAME       name of the bottle (default: SteuerSparErklärung)
-#   --yes               add the tax year to an existing bottle without asking
+#   --bottle NAME       name of the bottle (default: SteuerSparErklärung-YEAR, D-017)
+#   --yes               install into an existing bottle (--bottle) without asking
 #   --runner NAME       Bottles runner to use (default: the newest kron4ek-wine-X.Y-amd64)
 #   --keep-help-sandbox keep the sandbox of SSE's built-in browser on; by
 #                       default it is turned off so the help texts show (D-014)
 #
-# If the bottle exists already (SSE from an earlier year), the script says
+# If the bottle exists already (for example one you give with --bottle that
+# holds another tax year), the script says
 # what it will add, asks first, and keeps a copy of the bottle's registry
 # files; it removes nothing. What it changes outside the bottle: it allows Bottles to read and write
 # your documents folder (a Flatpak permission, "flatpak override --user
@@ -62,7 +63,7 @@ case "$year" in
 esac
 [ -n "$installer" ] || die "please give the installer with --installer PATH/TO/Win-SteuerSparErklaerung_....exe"
 [ -f "$installer" ] || die "installer not found: $installer"
-[ -n "$bottle" ] || bottle="SteuerSparErklärung"
+[ -n "$bottle" ] || bottle="SteuerSparErklärung-$year"
 case "$bottle" in
     ""|.*|*/*|*\\*|*\"*|*\'*|*[[:space:]]*) die "please use a bottle name without spaces, quotes, '/' or '\\', not starting with '.'." ;;
 esac
@@ -172,7 +173,7 @@ fi
 
 if [ "$existing" -eq 1 ]; then
     say "The bottle $bottle exists already (folder $bottle_dir, runner $runner)."
-    say "This script will add SSE $year to it, beside the other years. It removes nothing"
+    say "This script will install SSE $year into it, beside anything already there. It removes nothing"
     say "and keeps a copy of the bottle's registry files and bottle.yml. It will:"
     say "  - allow Bottles to use your documents folder $real_docs (a Flatpak permission),"
     say "  - set Windows 11 and add the VC140.CRT stand-in (two small manifest files),"

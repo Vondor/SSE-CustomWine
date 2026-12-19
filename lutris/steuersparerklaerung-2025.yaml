@@ -13,8 +13,8 @@
 #
 # Why each step is needed: docs/OBSERVATIONS.md (O-001 to O-007), and
 # docs/DECISIONS.md D-012 for where tax cases are saved. SSE 2025 installs
-# into "Program Files (x86)" (O-006). Install the next year into the same
-# folder, so all years share one prefix (D-016).
+# into "Program Files (x86)" (O-006). Choose an install folder with the
+# year, e.g. ~/Games/steuersparerklarung-2025: one prefix per year (D-017).
 
 name: "SteuerSparErklärung 2025"
 game_slug: steuersparerklarung
