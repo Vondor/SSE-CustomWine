@@ -28,7 +28,7 @@ SSE-CustomWine is an independent community project. It is not made, endorsed or 
 
 ### Release stages
 
-Work is placed in a stage, never "before or after 1.0": **Alpha** (maintainer and agents only, on the test VM), **Beta** (the recipe works end to end for the current tax year, invited testers), **RC** (fixes only), **Gold** (only the maintainer declares it). Current stage: **Alpha**.
+Work is placed in a stage, never "before or after 1.0": **Alpha** (maintainer and agents only, on the test VM), **Beta** (the recipe works end to end for the current tax year, invited testers), **RC** (fixes only), **Gold** (only the maintainer declares it). Current stage: **Beta** (D-019).
 
 ## 2. Principles (priority order; the lower number wins a conflict)
 

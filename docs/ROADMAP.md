@@ -5,7 +5,7 @@
 | M0 | Project setup: rules, docs, CI, repository settings | Alpha | in progress |
 | M1 | Learn the working setup: what the maintainer's Proton prefix and the community recipe change, by observation | Alpha | in progress |
 | M2 | First recipe: a script that builds a clean plain-Wine prefix for one tax year and runs the SSE installer up to the activation dialog | Alpha | done |
-| M3 | Verify on the test VM: install, activation by the maintainer, a full run through the app, ELSTER sending path checked | Alpha | open |
+| M3 | Verify on the test VM: install, activation by the maintainer, a full run through the app, ELSTER sending path checked | Alpha | done except ELSTER sending: install, activation, real cases and ELSTER Belegabruf worked (O-013) |
 | M4 | Docs for people and agents, per-year updates, first release | Beta | open |
 | M5 | Package the plain-Wine recipe as a Bottles installer and a Lutris script, tested on the test VM; the shell script stays the fallback | Beta | open |
 | M6 | Upgrade path: install SSE 2025 in its own prefix, then 2026, and check that 2026's import of the 2025 cases works under Wine | Beta | first test passed (O-007) |
