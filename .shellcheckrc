@@ -1,0 +1,3 @@
+# Follow the files that scripts source (years/profile.sh), so ShellCheck
+# sees the variables they set.
+external-sources=true

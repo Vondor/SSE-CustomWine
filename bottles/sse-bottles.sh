@@ -73,6 +73,15 @@ flatpak info "$app_id" >/dev/null 2>&1 \
     || die "Bottles is not installed. Install it from Flathub: flatpak install flathub $app_id (see docs/BOTTLES.md)."
 command -v 7z >/dev/null 2>&1 || die "7z is not installed. It unpacks the SSE installer. On Kubuntu/Ubuntu: sudo apt install 7zip."
 
+# The settings tested for this tax year (D-018): years/YEAR.conf.
+here=${0%/*}
+[ "$here" = "$0" ] && here=.
+here=$(cd "$here" && pwd)
+# shellcheck source=years/profile.sh
+. "$here/../years/profile.sh"
+load_year_profile "$here/../years" "$year"
+check_installer_version "$installer"
+
 bcli() { flatpak run --command=bottles-cli "$app_id" "$@"; }
 
 # Bottles keeps its data in the Flatpak's own folder.
@@ -128,10 +137,19 @@ fi
 # upstream Wine without extra patches (the "-staging" and "-staging-tkg"
 # variants are not used). Bottles' built-in "sys-wine-11.0" crashes SSE after
 # "Testversion starten", and "soda" is based on Valve's Wine (O-009). An
-# existing bottle keeps its own runner.
+# existing bottle keeps its own runner. A new bottle gets the runner the
+# year was tested with (years/YEAR.conf, D-018) if it is installed, else the
+# newest Kron4ek runner.
 # bottles-cli cannot download runners, so the user installs one in Bottles.
 if [ -z "$runner" ]; then
-    runner=$(bcli list components 2>/dev/null | sed -n 's/^- \(kron4ek-wine-[0-9.]*-amd64\)$/\1/p' | sort -V | tail -n 1)
+    components=$(bcli list components 2>/dev/null || true)
+    if [ -n "$bottles_runner" ] && printf '%s\n' "$components" | grep -qx -- "- $bottles_runner"; then
+        runner=$bottles_runner
+    else
+        runner=$(printf '%s\n' "$components" | sed -n 's/^- \(kron4ek-wine-[0-9.]*-amd64\)$/\1/p' | sort -V | tail -n 1)
+        [ -n "$runner" ] && [ -n "$bottles_runner" ] \
+            && say "Note: tax year $profile_year was tested with the runner $bottles_runner, which is not installed; using $runner."
+    fi
 fi
 if [ -z "$runner" ]; then
     [ "$existing" -eq 1 ] && die "Bottles names no runner for the bottle $bottle. Choose one in the bottle's settings in Bottles, then run this script again."
@@ -219,18 +237,25 @@ fi
 
 # Step 3: Windows 11 (O-003) and the VC140.CRT stand-in that SSE's own
 # setup.exe needs (O-001; contains nothing from Microsoft).
-say "Step 3/5: setting Windows 11 and adding the VC140.CRT assembly stand-in ..."
+say "Step 3/5: setting $windows_version (years/$profile_year.conf) and adding the VC140.CRT assembly stand-in ..."
 # With some runners (seen with Kron4ek's) the first attempt right after
 # creating the bottle changes nothing, and a second one works. So check the
 # registry and try up to three times. Wine writes system.reg a moment later.
+# The check knows only Windows 11's build number (22000, O-009); another
+# Windows version is set once without it.
 win11_set() { grep -q '"CurrentBuild"="22000"' "$bottle_dir/system.reg" 2>/dev/null; }
-attempt=0
-until win11_set; do
-    attempt=$((attempt + 1))
-    [ "$attempt" -le 3 ] || die "could not set the Windows version of $bottle."
-    bcli edit -b "$bottle" --win win11 >/dev/null 2>&1 || true
-    for _ in 1 2 3 4 5 6 7 8 9 10; do win11_set && break; sleep 2; done
-done
+if [ "$windows_version" = win11 ]; then
+    attempt=0
+    until win11_set; do
+        attempt=$((attempt + 1))
+        [ "$attempt" -le 3 ] || die "could not set the Windows version of $bottle."
+        bcli edit -b "$bottle" --win win11 >/dev/null 2>&1 || true
+        for _ in 1 2 3 4 5 6 7 8 9 10; do win11_set && break; sleep 2; done
+    done
+else
+    bcli edit -b "$bottle" --win "$windows_version" >/dev/null 2>&1 \
+        || die "could not set the Windows version of $bottle."
+fi
 # SSE shows its help texts in Qt WebEngine (Chromium). On the test VM they
 # stayed empty in Bottles until Chromium's sandbox was turned off (O-009).
 # So the sandbox is off by default, so the help texts always show; it lowers

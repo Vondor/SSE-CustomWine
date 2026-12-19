@@ -58,6 +58,15 @@ if [ "$run_installer" -eq 1 ]; then
 fi
 [ -n "$prefix" ] || prefix="${XDG_DATA_HOME:-$HOME/.local/share}/sse-customwine/SteuerSparErklaerung-$year"
 
+# The settings tested for this tax year (D-018): years/YEAR.conf.
+here=${0%/*}
+[ "$here" = "$0" ] && here=.
+here=$(cd "$here" && pwd)
+# shellcheck source=years/profile.sh
+. "$here/years/profile.sh"
+load_year_profile "$here/years" "$year"
+[ "$run_installer" -eq 1 ] && check_installer_version "$installer"
+
 command -v wine >/dev/null 2>&1 || die "Wine is not installed. On Kubuntu/Ubuntu: sudo apt install wine wine64 7zip (see README)."
 if [ "$run_installer" -eq 1 ]; then
     command -v 7z >/dev/null 2>&1 || die "7z is not installed. It unpacks the SSE installer. On Kubuntu/Ubuntu: sudo apt install 7zip (see README)."
@@ -158,8 +167,8 @@ fi
 # newer". With Windows 10 its setup shows a page that Microsoft's support for
 # Windows 10 has ended, which only confuses people on Linux; with Windows 11
 # it goes straight on (O-003).
-say "Step 2/3: setting the Windows version to Windows 11 ..."
-winecfg -v win11 >/dev/null 2>&1 \
+say "Step 2/3: setting the Windows version to $windows_version (years/$profile_year.conf) ..."
+winecfg -v "$windows_version" >/dev/null 2>&1 \
     || die "could not set the Windows version in $prefix. Wine 9 or newer is needed for Windows 11."
 
 # Step 3: an empty stand-in for the "Microsoft.VC140.CRT" side-by-side
@@ -215,8 +224,9 @@ wine msiexec /i "$(winepath -w "$msi")" /qb \
     || die "the SSE package did not install. Run the script again with WINEDEBUG=err+msi to see Wine's messages."
 
 # SSE 2026's package installs into "Program Files", SSE 2025's into
-# "Program Files (x86)" (O-006), so look in both.
-app=$(find "$prefix/drive_c/Program Files/Steuertipps" "$prefix/drive_c/Program Files (x86)/Steuertipps" \
+# "Program Files (x86)" (O-006); the year's settings name the folder, and the
+# script looks in both in case a new version moves.
+app=$(find "$prefix/drive_c/$program_dir/Steuertipps" "$prefix/drive_c/Program Files/Steuertipps" "$prefix/drive_c/Program Files (x86)/Steuertipps" \
     -ipath "*/Steuerjahr $year/SteuertippsCenter.exe" 2>/dev/null | head -n 1)
 [ -n "$app" ] || die "SSE was installed, but SteuertippsCenter.exe was not found in $prefix."
 

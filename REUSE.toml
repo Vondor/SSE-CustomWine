@@ -19,6 +19,7 @@ path = [
   ".gitattributes",
   ".gitignore",
   "CODEOWNERS",
+  ".shellcheckrc",
   ".github/**",
 ]
 SPDX-FileCopyrightText = "2026 SSE-CustomWine contributors"
