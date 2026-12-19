@@ -52,6 +52,12 @@ Your cases then land in `~/Documents/Steuerfälle` (D-012). Bottles only removes
 - Bottles' "Application" environment installs fonts, Wine-Mono, Wine-Gecko and turns on DXVK in the bottle. SSE does not need them; the script leaves Bottles' defaults alone.
 - If SSE does not work for you with the newest Kron4ek runner, try an older one (for example a 10.x build) with `--runner`.
 
+## A bottle the script did not make
+
+The script finds a bottle by the name Bottles shows for it, not by its folder: Bottles may keep a bottle in a folder with another name (for example `SteuerSparErklärung__133` after an import or a name clash). If your bottle has another name, pass it with `--bottle NAME`. A folder with the bottle's name that Bottles does not list (its `bottle.yml` is empty or broken; Bottles then logs a harmless `TypeError: Config data should be dict type`) is left alone, and the script says so.
+
+If the bottle's `Documents` folder holds files (your tax cases, for example), the script leaves it as it is and SSE keeps saving there; it links only an empty `Documents` to your real documents folder. Before it changes anything in an existing bottle, it lists every change and asks (O-013).
+
 ## Help texts and the sandbox
 
 SSE shows its welcome text, the "Anleitung" (F1) and the side panels such as "Einführung" in a built-in browser (Qt WebEngine, which is Chromium). On the test VM these stayed white in Bottles, while the same SSE showed them with `sse-install.sh`. They appeared once Chromium's sandbox was turned off with the environment variable `QTWEBENGINE_DISABLE_SANDBOX=1` (O-009). Some other Bottles installs show the texts with the sandbox on.
