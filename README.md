@@ -4,9 +4,9 @@
 
 Ein Helfer, um die SteuerSparErklärung (SSE) ohne Probleme unter Linux zu installieren: reproduzierbar, mit Wine (oder wine-staging) und einem eigenen Wine-Prefix für jedes Steuerjahr.
 
-> **Stand: Alpha.** Das Skript `sse-install.sh` installiert SSE und startet es bis zur Eingabe des Freischaltcodes; getestet nur auf der Test-VM (Kubuntu, Wine 11.0 von WineHQ; Wine 10.0 ging auch). Den Fortschritt zeigt [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Stand: Beta.** Das Skript `sse-install.sh` (oder Bottles, Lutris) installiert SSE und startet es bis zur Eingabe des Freischaltcodes. Getestet auf Kubuntu 26.10 mit Wine 11.0 von WineHQ (Wine 10.0 ging auch) und mit Bottles; ein Durchlauf mit echten Daten (Freischalten, Vorjahresfälle, Wechsel auf 2026, ELSTER-Belegabruf) hat funktioniert. Das Senden über ELSTER ist noch nicht getestet. Andere Distributionen sind ungetestet; Rückmeldungen als Issue sind willkommen. Den Fortschritt zeigt [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
-### Installieren (Alpha)
+### Installieren (Beta)
 
 ```bash
 sudo apt install 7zip
@@ -31,9 +31,9 @@ Das Skript legt einen Wine-Ordner unter `~/.local/share/sse-customwine/SteuerSpa
 
 A helper to install the German tax program SteuerSparErklärung (SSE) on Linux: reproducible, with plain Wine (or wine-staging) and one dedicated Wine prefix per tax year.
 
-> **Status: Alpha.** `sse-install.sh` installs SSE and starts it up to the activation code; tested only on the test VM (Kubuntu, WineHQ Wine 11.0; Wine 10.0 worked too). See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Status: Beta.** `sse-install.sh` (or Bottles, Lutris) installs SSE and starts it up to the activation code. Tested on Kubuntu 26.10 with WineHQ Wine 11.0 (Wine 10.0 worked too) and with Bottles; a run with real data (activation, last year's cases, the move to 2026, ELSTER Belegabruf) worked. Sending through ELSTER is not tested yet. Other distributions are untested; reports as issues are welcome. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
-### Install (Alpha)
+### Install (Beta)
 
 ```bash
 sudo apt install 7zip

@@ -2,7 +2,7 @@
 
 This page is for an AI assistant (Claude, ChatGPT, Gemini or another) that a person asks to install SteuerSparErklärung (SSE) on their Linux computer with this repository, for example by giving it only the repository link. It is not about working on this repository; for that, read [`AGENTS.md`](../AGENTS.md).
 
-Status: **Alpha**. The recipe has been tested only on Kubuntu 26.10, with WineHQ's Wine 11.0 (the baseline, D-013) and with Wine 10.0, for SSE 32.22.17 (Steuerjahr 2026) and 31.33.49 (Steuerjahr 2025). Say so to the user, and tell them about other distributions that they are untested.
+Status: **Beta** (D-019). A run with real data in Bottles worked (activation, last year's cases, the next tax year, ELSTER Belegabruf; O-013); sending through ELSTER is not tested yet. The recipe has been tested only on Kubuntu 26.10, with WineHQ's Wine 11.0 (the baseline, D-013) and with Wine 10.0, for SSE 32.22.17 (Steuerjahr 2026) and 31.33.49 (Steuerjahr 2025). Say so to the user, and tell them about other distributions that they are untested.
 
 ## Rules you must keep
 
