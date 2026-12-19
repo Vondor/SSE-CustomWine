@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Installs your own copy of SteuerSparErklärung (SSE) into its own Wine
-# prefix, then starts the program. One prefix holds SSE for every tax year
-# (D-016): next year, run the script again with the new installer, or use
-# SSE's own update function. You type your
+# prefix, then starts the program. Each tax year gets its own prefix
+# (D-017): next year, run the script again with the new installer and the
+# new --year; last year's prefix stays as it is. You type your
 # activation code yourself in the program's own "Programm freischalten"
 # dialog; this script never asks for it, reads it or stores it
 # (AGENTS.md §3.1 rule 13).
@@ -16,12 +16,12 @@
 #   --year YEAR         tax year ("Steuerjahr") of the installer, e.g. 2026
 #   --installer FILE    the SSE installer you downloaded (.exe)
 #   --prefix DIR        the Wine prefix for SSE
-#                       (default: ~/.local/share/sse-customwine/SteuerSparErklaerung, D-016)
-#   --yes               add the tax year to an existing prefix without asking
+#                       (default: ~/.local/share/sse-customwine/SteuerSparErklaerung-YEAR, D-017)
+#   --yes               install into an existing prefix (--prefix) without asking
 #   --no-run            prepare the prefix only, do not install SSE
 #
-# If the prefix exists already (SSE from an earlier year), the script says
-# what it will add, asks first, and keeps a copy of the prefix's registry
+# If the prefix exists already (for example one you give with --prefix that
+# holds another tax year), the script says what it will add, asks first, and keeps a copy of the prefix's registry
 # files; it removes nothing (AGENTS.md §3.1 rule 7). Every recipe step names
 # the observation behind it; details are in docs/OBSERVATIONS.md.
 
@@ -56,15 +56,27 @@ if [ "$run_installer" -eq 1 ]; then
     [ -n "$installer" ] || die "please give the installer with --installer PATH/TO/Win-SteuerSparErklaerung_....exe"
     [ -f "$installer" ] || die "installer not found: $installer"
 fi
-[ -n "$prefix" ] || prefix="${XDG_DATA_HOME:-$HOME/.local/share}/sse-customwine/SteuerSparErklaerung"
+[ -n "$prefix" ] || prefix="${XDG_DATA_HOME:-$HOME/.local/share}/sse-customwine/SteuerSparErklaerung-$year"
+
+# The settings tested for this tax year (D-018): years/YEAR.conf.
+here=${0%/*}
+[ "$here" = "$0" ] && here=.
+here=$(cd "$here" && pwd)
+# shellcheck source=years/profile.sh
+. "$here/years/profile.sh"
+load_year_profile "$here/years" "$year"
+[ "$run_installer" -eq 1 ] && check_installer_version "$installer"
 
 command -v wine >/dev/null 2>&1 || die "Wine is not installed. On Kubuntu/Ubuntu: sudo apt install wine wine64 7zip (see README)."
 if [ "$run_installer" -eq 1 ]; then
     command -v 7z >/dev/null 2>&1 || die "7z is not installed. It unpacks the SSE installer. On Kubuntu/Ubuntu: sudo apt install 7zip (see README)."
 fi
 
-# One prefix for every tax year (D-016). An existing prefix gets the new tax
-# year added beside the old one; the script asks first, removes nothing and
+# One prefix per tax year (D-017), so a new year can never break the one in
+# use, and an old year is removed by deleting its folder: SSE's own uninstall
+# leaves most files behind while a newer year shares the prefix (O-014).
+# An existing prefix (an earlier --no-run, or one given with --prefix) gets
+# the tax year added beside whatever is in it; the script asks first, removes nothing and
 # keeps a copy of the registry files, the only files it changes besides
 # adding the program (AGENTS.md §3.1 rule 7).
 existing=0
@@ -76,8 +88,8 @@ if [ -e "$prefix" ]; then
         [ -d "$d" ] && die "SSE for tax year $year is already installed in $prefix. For updates use SSE's own update function."
     done
     existing=1
-    say "The Wine prefix $prefix exists already (SSE from another tax year)."
-    say "This script will add SSE $year to it, beside the other years. It removes nothing;"
+    say "The Wine prefix $prefix exists already."
+    say "This script will install SSE $year into it, beside anything already there. It removes nothing;"
     say "your tax cases in Documents are not touched. A copy of the prefix's registry files is kept."
     if [ "$assume_yes" -eq 0 ]; then
         [ -t 0 ] || die "not asking without a terminal. Run it in a terminal, or add --yes to agree."
@@ -155,8 +167,8 @@ fi
 # newer". With Windows 10 its setup shows a page that Microsoft's support for
 # Windows 10 has ended, which only confuses people on Linux; with Windows 11
 # it goes straight on (O-003).
-say "Step 2/3: setting the Windows version to Windows 11 ..."
-winecfg -v win11 >/dev/null 2>&1 \
+say "Step 2/3: setting the Windows version to $windows_version (years/$profile_year.conf) ..."
+winecfg -v "$windows_version" >/dev/null 2>&1 \
     || die "could not set the Windows version in $prefix. Wine 9 or newer is needed for Windows 11."
 
 # Step 3: an empty stand-in for the "Microsoft.VC140.CRT" side-by-side
@@ -212,8 +224,9 @@ wine msiexec /i "$(winepath -w "$msi")" /qb \
     || die "the SSE package did not install. Run the script again with WINEDEBUG=err+msi to see Wine's messages."
 
 # SSE 2026's package installs into "Program Files", SSE 2025's into
-# "Program Files (x86)" (O-006), so look in both.
-app=$(find "$prefix/drive_c/Program Files/Steuertipps" "$prefix/drive_c/Program Files (x86)/Steuertipps" \
+# "Program Files (x86)" (O-006); the year's settings name the folder, and the
+# script looks in both in case a new version moves.
+app=$(find "$prefix/drive_c/$program_dir/Steuertipps" "$prefix/drive_c/Program Files/Steuertipps" "$prefix/drive_c/Program Files (x86)/Steuertipps" \
     -ipath "*/Steuerjahr $year/SteuertippsCenter.exe" 2>/dev/null | head -n 1)
 [ -n "$app" ] || die "SSE was installed, but SteuertippsCenter.exe was not found in $prefix."
 

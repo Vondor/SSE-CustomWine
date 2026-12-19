@@ -61,7 +61,7 @@ Ask the user where their SSE installer is (a file like `Win-SteuerSparErklaerung
 
 The script:
 
-1. creates the Wine prefix `~/.local/share/sse-customwine/SteuerSparErklaerung` (one prefix for every tax year, D-016; if it exists, SSE of an earlier year is in it, and the script adds the new year after asking the user: let the user answer the question, or pass `--yes` only after the user agreed),
+1. creates the Wine prefix `~/.local/share/sse-customwine/SteuerSparErklaerung-YEAR` (one prefix per tax year, D-017; a new year never goes into last year's prefix. If the prefix exists anyway, the script asks before it changes it: let the user answer the question, or pass `--yes` only after the user agreed),
 2. sets Windows 11 mode and one small compatibility file (O-001),
 3. unpacks the installer with 7-Zip and installs SSE's own MSI package with Wine's `msiexec` (about 2 GB, a few minutes),
 4. starts SSE.

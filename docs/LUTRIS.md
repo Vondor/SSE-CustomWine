@@ -22,11 +22,11 @@ lutris -i lutris/steuersparerklaerung-2026.yaml
 
 For SSE 2025 use `lutris/steuersparerklaerung-2025.yaml` (it installs into `Program Files (x86)`, O-006); not yet tested in Lutris.
 
-Lutris asks for the install folder (default `~/Games/steuersparerklarung`) and for the SSE installer file. It then creates a Wine prefix in that folder, sets Windows 11, unpacks the installer and installs SSE's MSI package (O-004). It downloads nothing from the vendor and never asks for your activation code.
+Lutris asks for the install folder (default `~/Games/steuersparerklarung`; add the year, e.g. `~/Games/steuersparerklarung-2026`, D-017) and for the SSE installer file. It then creates a Wine prefix in that folder, sets Windows 11, unpacks the installer and installs SSE's MSI package (O-004). It downloads nothing from the vendor and never asks for your activation code.
 
 Then click **Starten / Play**. SSE shows "Programm freischalten": type your code there yourself, or start the trial version.
 
-**Next tax year:** use SSE's own update function, or install the next year's Lutris script into the **same folder** (`~/Games/steuersparerklarung`), so all years share one prefix (D-016). Not yet tested with Lutris; the script and Bottles were tested that way (O-012).
+**Next tax year:** install the next year's Lutris script into a **new folder with the year**, for example `~/Games/steuersparerklarung-2027`, so each year has its own prefix (D-017). Lutris proposes `~/Games/steuersparerklarung` each time: change it. To remove an old year, remove it in Lutris together with its folder (O-014).
 
 ## Where your tax cases go
 

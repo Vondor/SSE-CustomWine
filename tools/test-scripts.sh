@@ -99,10 +99,10 @@ expect_fail "$s refuses a folder that is not a Wine prefix" "not a Wine prefix"
 check "$s leaves that folder untouched" test "$(ls -A "$work/notwine")" = keep.txt
 
 # A full run of the prefix steps against the stubs.
-p="$work/home/.local/share/sse-customwine/SteuerSparErklaerung"
+p="$work/home/.local/share/sse-customwine/SteuerSparErklaerung-2026"
 run $s --year 2026 --no-run
 expect_ok "$s --no-run prepares a prefix" "The prefix is ready."
-check "$s uses the default prefix folder (D-016)" test -d "$p"
+check "$s uses the default prefix folder with the year (D-017)" test -d "$p"
 check "$s turns off mscoree and mshtml while creating the prefix (O-010)" \
     grep -q 'WINEDLLOVERRIDES=mscoree=;mshtml=' "$p/stub.log"
 check "$s sets Windows 11 (O-003)" grep -q 'winecfg -v win11' "$p/stub.log"
@@ -125,22 +125,56 @@ if printf '%s' "$out" | grep -q "tested with Wine 11"; then bad "$s: no Wine not
 WINE_STUB_VERSION="wine-10.0 (Ubuntu 10.0~repack)" run $s --year 2026 --no-run --prefix "$work/w10"
 expect_ok "$s: a note (not an error) with Wine 10" "tested with Wine 11"
 
-# One prefix for every tax year (D-016): adding a year to an existing prefix.
+# An existing prefix, given with --prefix (D-017 keeps this for experts):
+# adding a year beside another one.
 mkdir -p "$p/drive_c/Program Files (x86)/Steuertipps/SteuerSparErklaerung/Steuerjahr 2025"
 # The stub wineboot writes no registry; give the prefix one, as Wine would.
 [ -f "$p/system.reg" ] || echo "REGEDIT4" >"$p/system.reg"
 cp "$p/system.reg" "$work/system.reg.before"
 before=$(ls -A "$p")
-run $s --year 2025 --no-run --yes
+run $s --year 2025 --no-run --yes --prefix "$p"
 expect_fail "$s refuses a tax year that is already installed" "already installed"
-run $s --year 2027 --no-run
+run $s --year 2027 --no-run --prefix "$p"
 expect_fail "$s asks before adding a year, and stops without a terminal" "not asking without a terminal"
 check "$s changed nothing when it stopped" test "$(ls -A "$p")" = "$before"
-run $s --year 2027 --no-run --yes
+run $s --year 2027 --no-run --yes --prefix "$p"
 expect_ok "$s adds a year to the existing prefix with --yes" "using the existing Wine prefix"
 backup_matches() { for b in "$p"/sse-customwine-backup-*/system.reg; do cmp -s "$b" "$work/system.reg.before" && return 0; done; return 1; }
 check "$s keeps a copy of the registry files" backup_matches
 check "$s keeps the other year" test -d "$p/drive_c/Program Files (x86)/Steuertipps/SteuerSparErklaerung/Steuerjahr 2025"
+
+# One prefix per tax year (D-017): another year gets its own default prefix.
+before=$(ls -A "$p")
+run $s --year 2025 --no-run
+expect_ok "$s --no-run prepares a prefix for another year" "The prefix is ready."
+check "$s gives another year its own prefix (D-017)" test -d "$work/home/.local/share/sse-customwine/SteuerSparErklaerung-2025"
+check "$s leaves the other year's prefix alone" test "$(ls -A "$p")" = "$before"
+
+# Settings per tax year (D-018): years/YEAR.conf.
+run $s --year 2026 --no-run --prefix "$work/y2026"
+expect_ok "$s reads the settings of its year" "Settings for tax year 2026: years/2026.conf"
+run $s --year 2027 --no-run --prefix "$work/y2027"
+expect_ok "$s uses the newest earlier year for an untested year" "Using the settings of 2026"
+run $s --year 2019 --no-run --prefix "$work/y2019"
+expect_ok "$s uses the oldest year for a year before all of them" "Using the settings of 2025"
+set +e
+out=$(sh -c '. "$1/years/profile.sh"; say() { printf "%s\n" "$*"; }; sse_version=32.22.17
+    check_installer_version /tmp/Win-SteuerSparErklaerung_32.99.1.exe
+    check_installer_version /tmp/Win-SteuerSparErklaerung_32.22.17.exe' sh "$root" 2>&1)
+set -e
+has_note() { printf '%s' "$out" | grep -q "your installer is SSE 32.99.1"; }
+check "a newer installer than the tested one gets a note" has_note
+check "the tested installer gets no note" test "$(printf '%s\n' "$out" | grep -c "your installer")" -eq 1
+for f in "$root"/years/20[0-9][0-9].conf; do
+    y=${f##*/}
+    y=${y%.conf}
+    missing=""
+    for key in sse_version program_dir windows_version wine_tested bottles_runner; do
+        grep -q "^$key=." "$f" || missing="$missing $key"
+    done
+    if [ -z "$missing" ]; then ok "years/$y.conf has every setting"; else bad "years/$y.conf has every setting" "missing:$missing"; fi
+    check "years/$y.conf has a Lutris script" test -f "$root/lutris/steuersparerklaerung-$y.yaml"
+done
 
 # --- bottles/sse-bottles.sh ---------------------------------------------
 s=bottles/sse-bottles.sh
