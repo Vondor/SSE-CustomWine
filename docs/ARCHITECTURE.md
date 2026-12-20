@@ -36,6 +36,7 @@ Everything the user owns lives on their machine: tax cases in the real documents
 1. Install the new SSE on the test VM with the newest year's settings (the scripts fall back to them and say so).
 2. Record what was seen in `docs/OBSERVATIONS.md`.
 3. Add `years/YEAR.conf` with the tested values, each naming its observation, and `lutris/steuersparerklaerung-YEAR.yaml`. `tools/test-scripts.sh` checks that every year has all settings and a Lutris script.
+4. Check the ubuntuusers wiki article [Steuer-Spar-Erklärung](https://wiki.ubuntuusers.de/Steuer-Spar-Erkl%C3%A4rung/). It describes the same manual steps for the newest Ubuntu LTS (installer name, year, `Getestet` line, Wine versions). If a step changed, or a new Ubuntu LTS is out, tell the maintainer. The maintainer edits the article from his own ubuntuusers account. Its text is CC BY-NC-SA 2.0 DE, so it is never copied into this repository.
 
 ## Starting points (D-005)
 
